@@ -1,0 +1,257 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ======================================================
+// ENUMS
+// ======================================================
+
+enum PropertyCategory {
+  RESIDENTIAL
+  COMMERCIAL
+  LAND
+  INDUSTRIAL
+}
+
+enum PropertyType {
+  APARTMENT
+  VILLA
+  INDEPENDENT_HOUSE
+  PLOT
+  OFFICE
+  SHOP
+  SHOWROOM
+  WAREHOUSE
+  OTHER
+}
+
+enum ListingPurpose {
+  SALE
+  RENT
+}
+
+enum Availability {
+  READY_TO_MOVE
+  UNDER_CONSTRUCTION
+  UPCOMING
+}
+
+enum Furnishing {
+  FURNISHED
+  SEMI_FURNISHED
+  UNFURNISHED
+}
+
+enum PropertyStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+enum SubmissionStatus {
+  PENDING
+  REVIEWED
+  LISTED
+  REJECTED
+}
+
+// ======================================================
+// LOCATION
+// ======================================================
+
+model Location {
+  id           String   @id @default(uuid())
+
+  locality     String
+  city         String
+  state        String
+  country      String   @default("India")
+
+  description  String?  @db.Text
+  connectivity String?  @db.Text
+
+  properties   Property[]
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([city, state])
+}
+
+// ======================================================
+// PROPERTY
+// ======================================================
+
+model Property {
+  id              String           @id @default(uuid())
+
+  referenceId     String           @unique
+  slug            String           @unique
+
+  title           String
+  description     String           @db.Text
+
+  category        PropertyCategory
+  propertyType    PropertyType
+  listingPurpose  ListingPurpose   @default(SALE)
+
+  availability    Availability
+  furnishing      Furnishing?
+
+  price           Decimal?         @db.Decimal(14, 2)
+  currency        String           @default("INR")
+
+  bedrooms        Int?
+  bathrooms       Int?
+  area            Decimal?         @db.Decimal(10, 2)
+  areaUnit        String           @default("SQ_FT")
+
+  floorNumber     Int?
+  totalFloors     Int?
+  facing          String?
+
+  parkingSpaces   Int?
+  parkingType     String?
+
+  address         String?
+
+  status          PropertyStatus   @default(DRAFT)
+  isFeatured      Boolean          @default(false)
+
+  locationId      String
+  location        Location         @relation(fields: [locationId], references: [id])
+
+  images          PropertyImage[]
+  amenities       PropertyAmenity[]
+  inquiries       Inquiry[]
+
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([category])
+  @@index([propertyType])
+  @@index([listingPurpose])
+  @@index([availability])
+  @@index([status])
+  @@index([locationId])
+  @@index([price])
+}
+
+// ======================================================
+// PROPERTY IMAGES
+// ======================================================
+
+model PropertyImage {
+  id           String   @id @default(uuid())
+
+  storageKey   String   @unique
+  imageUrl     String?
+  altText      String?
+
+  isPrimary    Boolean  @default(false)
+  displayOrder Int      @default(0)
+
+  propertyId   String
+  property     Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime @default(now())
+
+  @@index([propertyId])
+}
+
+// ======================================================
+// AMENITIES
+// ======================================================
+
+model Amenity {
+  id          String   @id @default(uuid())
+
+  name        String   @unique
+  icon        String?
+
+  properties  PropertyAmenity[]
+
+  createdAt   DateTime @default(now())
+}
+
+// ======================================================
+// PROPERTY-AMENITY RELATIONSHIP
+// ======================================================
+
+model PropertyAmenity {
+  propertyId  String
+  amenityId   String
+
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  amenity     Amenity  @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([propertyId, amenityId])
+}
+
+// ======================================================
+// CUSTOMER INQUIRIES
+// ======================================================
+
+model Inquiry {
+  id          String        @id @default(uuid())
+
+  name        String
+  email       String?
+  phone       String
+  message     String?       @db.Text
+
+  status      InquiryStatus @default(NEW)
+
+  propertyId  String?
+  property    Property?     @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status])
+  @@index([propertyId])
+}
+
+// ======================================================
+// OWNER PROPERTY SUBMISSIONS
+// ======================================================
+
+model OwnerSubmission {
+  id              String           @id @default(uuid())
+
+  ownerName       String
+  email           String?
+  phone           String
+
+  propertyType    PropertyType
+  propertyTitle   String?
+  location        String
+
+  category        PropertyCategory
+  listingPurpose  ListingPurpose   @default(SALE)
+
+  bedrooms        Int?
+  area            Decimal?         @db.Decimal(10, 2)
+  expectedPrice   Decimal?          @db.Decimal(14, 2)
+
+  details         String?          @db.Text
+
+  status          SubmissionStatus @default(PENDING)
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([status])
+}
