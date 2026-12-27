@@ -52,3 +52,8 @@ export type Inquiry = Prisma.InquiryModel
  * 
  */
 export type OwnerSubmission = Prisma.OwnerSubmissionModel
+/**
+ * Model Admin
+ * 
+ */
+export type Admin = Prisma.AdminModel

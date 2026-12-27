@@ -57,7 +57,8 @@ export const ModelName = {
   Amenity: 'Amenity',
   PropertyAmenity: 'PropertyAmenity',
   Inquiry: 'Inquiry',
-  OwnerSubmission: 'OwnerSubmission'
+  OwnerSubmission: 'OwnerSubmission',
+  Admin: 'Admin'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -191,6 +192,18 @@ export const OwnerSubmissionScalarFieldEnum = {
 } as const
 
 export type OwnerSubmissionScalarFieldEnum = (typeof OwnerSubmissionScalarFieldEnum)[keyof typeof OwnerSubmissionScalarFieldEnum]
+
+
+export const AdminScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  passwordHash: 'passwordHash',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdminScalarFieldEnum = (typeof AdminScalarFieldEnum)[keyof typeof AdminScalarFieldEnum]
 
 
 export const SortOrder = {
