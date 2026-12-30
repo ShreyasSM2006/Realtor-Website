@@ -57,7 +57,9 @@ export const ModelName = {
   Amenity: 'Amenity',
   PropertyAmenity: 'PropertyAmenity',
   Inquiry: 'Inquiry',
+  SiteVisit: 'SiteVisit',
   OwnerSubmission: 'OwnerSubmission',
+  SiteSettings: 'SiteSettings',
   Admin: 'Admin'
 } as const
 
@@ -79,6 +81,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 export const LocationScalarFieldEnum = {
   id: 'id',
+  slug: 'slug',
   locality: 'locality',
   city: 'city',
   state: 'state',
@@ -98,6 +101,7 @@ export const PropertyScalarFieldEnum = {
   slug: 'slug',
   title: 'title',
   description: 'description',
+  highlights: 'highlights',
   category: 'category',
   propertyType: 'propertyType',
   listingPurpose: 'listingPurpose',
@@ -117,6 +121,8 @@ export const PropertyScalarFieldEnum = {
   address: 'address',
   status: 'status',
   isFeatured: 'isFeatured',
+  publishedAt: 'publishedAt',
+  archivedAt: 'archivedAt',
   locationId: 'locationId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -130,6 +136,7 @@ export const PropertyImageScalarFieldEnum = {
   storageKey: 'storageKey',
   imageUrl: 'imageUrl',
   altText: 'altText',
+  provider: 'provider',
   isPrimary: 'isPrimary',
   displayOrder: 'displayOrder',
   propertyId: 'propertyId',
@@ -162,7 +169,10 @@ export const InquiryScalarFieldEnum = {
   name: 'name',
   email: 'email',
   phone: 'phone',
+  topic: 'topic',
+  source: 'source',
   message: 'message',
+  internalNotes: 'internalNotes',
   status: 'status',
   propertyId: 'propertyId',
   createdAt: 'createdAt',
@@ -170,6 +180,26 @@ export const InquiryScalarFieldEnum = {
 } as const
 
 export type InquiryScalarFieldEnum = (typeof InquiryScalarFieldEnum)[keyof typeof InquiryScalarFieldEnum]
+
+
+export const SiteVisitScalarFieldEnum = {
+  id: 'id',
+  customerName: 'customerName',
+  email: 'email',
+  phone: 'phone',
+  propertyId: 'propertyId',
+  propertyTitle: 'propertyTitle',
+  propertyReference: 'propertyReference',
+  visitDate: 'visitDate',
+  visitTime: 'visitTime',
+  message: 'message',
+  notes: 'notes',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SiteVisitScalarFieldEnum = (typeof SiteVisitScalarFieldEnum)[keyof typeof SiteVisitScalarFieldEnum]
 
 
 export const OwnerSubmissionScalarFieldEnum = {
@@ -182,16 +212,42 @@ export const OwnerSubmissionScalarFieldEnum = {
   location: 'location',
   category: 'category',
   listingPurpose: 'listingPurpose',
+  furnishing: 'furnishing',
   bedrooms: 'bedrooms',
   area: 'area',
   expectedPrice: 'expectedPrice',
+  ownershipStatus: 'ownershipStatus',
+  timeline: 'timeline',
   details: 'details',
+  internalNotes: 'internalNotes',
+  convertedPropertyId: 'convertedPropertyId',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type OwnerSubmissionScalarFieldEnum = (typeof OwnerSubmissionScalarFieldEnum)[keyof typeof OwnerSubmissionScalarFieldEnum]
+
+
+export const SiteSettingsScalarFieldEnum = {
+  id: 'id',
+  businessName: 'businessName',
+  representativeName: 'representativeName',
+  businessEmail: 'businessEmail',
+  businessPhone: 'businessPhone',
+  whatsappNumber: 'whatsappNumber',
+  businessAddress: 'businessAddress',
+  businessHours: 'businessHours',
+  notifyEnquiries: 'notifyEnquiries',
+  notifySiteVisits: 'notifySiteVisits',
+  notifyOwnerSubmissions: 'notifyOwnerSubmissions',
+  showFeaturedProperties: 'showFeaturedProperties',
+  showTestimonials: 'showTestimonials',
+  maintenanceMode: 'maintenanceMode',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SiteSettingsScalarFieldEnum = (typeof SiteSettingsScalarFieldEnum)[keyof typeof SiteSettingsScalarFieldEnum]
 
 
 export const AdminScalarFieldEnum = {

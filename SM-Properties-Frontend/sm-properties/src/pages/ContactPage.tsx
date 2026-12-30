@@ -1,30 +1,65 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowUpRight, CheckCircle2, Clock3, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { clientData } from '../config'
 import { useDocumentTitle } from '../hooks'
+import { publicService, type PublicSiteSettings } from '../services/publicService'
 import { PageHero } from '../components/UI'
 
 export default function ContactPage() {
   useDocumentTitle('Contact Us')
+  const [settings, setSettings] = useState<PublicSiteSettings | null>(null)
   const [sent, setSent] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [topic, setTopic] = useState('Buying a property')
   const [message, setMessage] = useState('')
+  const [website, setWebsite] = useState('')
   const [error, setError] = useState('')
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    publicService.getPublicSettings().then(setSettings).catch(() => undefined)
+  }, [])
+
+  const businessPhone = settings?.businessPhone || clientData.business.phone
+  const businessEmail = settings?.businessEmail || clientData.business.email
+  const whatsappNumber = settings?.whatsappNumber || clientData.business.whatsapp
+  const businessAddress = settings?.businessAddress || clientData.business.address
+  const businessHours = settings?.businessHours || clientData.business.hours
+  const repName = settings?.representativeName || clientData.business.representative
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (name.trim().length < 2) return setError('Please enter your full name.')
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
       return setError('Please enter a valid email address.')
-    if (!/^[0-9+\-\s]{10,16}$/.test(phone.trim()))
+    if (!/^[0-9+\-\s()]{7,20}$/.test(phone.trim()))
       return setError('Please enter a valid phone number.')
     if (message.trim().length < 5)
       return setError('Please share a brief note about your requirement.')
     setError('')
-    setSent(true)
+    setSubmitting(true)
+    try {
+      await publicService.submitInquiry({
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        topic,
+        source: 'CONTACT_PAGE',
+        message: message.trim(),
+        website,
+      })
+      setSent(true)
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to send enquiry right now. Please try again.'
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -51,26 +86,26 @@ export default function ContactPage() {
               We’re here <em>to help.</em>
             </h2>
             <p className="contact-intro">
-              Reach out directly to <strong>{clientData.business.representative}</strong> by phone, email, or WhatsApp to discuss any Thane property requirement.
+              Reach out directly to <strong>{repName}</strong> by phone, email, or WhatsApp to discuss any Thane property requirement.
             </p>
 
             <div className="contact-links-list">
-              <a href={`tel:${clientData.business.phone.replace(/\s+/g, '')}`} className="contact-row">
+              <a href={`tel:${businessPhone.replace(/\s+/g, '')}`} className="contact-row">
                 <Phone size={19} />
                 <div>
                   <small>Phone</small>
-                  <strong>{clientData.business.phone}</strong>
+                  <strong>{businessPhone}</strong>
                 </div>
               </a>
-              <a href={`mailto:${clientData.business.email}`} className="contact-row">
+              <a href={`mailto:${businessEmail}`} className="contact-row">
                 <Mail size={19} />
                 <div>
                   <small>Email</small>
-                  <strong>{clientData.business.email}</strong>
+                  <strong>{businessEmail}</strong>
                 </div>
               </a>
               <a
-                href={`https://wa.me/${clientData.business.whatsapp}?text=${encodeURIComponent(
+                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
                   'Hello SM Properties, I would like to discuss a property requirement.'
                 )}`}
                 target="_blank"
@@ -87,7 +122,7 @@ export default function ContactPage() {
                 <Clock3 size={19} />
                 <div>
                   <small>Availability</small>
-                  <strong>{clientData.business.hours}</strong>
+                  <strong>{businessHours}</strong>
                 </div>
               </div>
             </div>
@@ -95,7 +130,7 @@ export default function ContactPage() {
             <div className="service-area-card">
               <MapPin size={22} />
               <div>
-                <strong>{clientData.business.address}</strong>
+                <strong>{businessAddress}</strong>
                 <p>
                   Serving Thane West, Ghodbunder Road, Hiranandani Estate, Majiwada, Manpada, and Pokhran Road.
                 </p>
@@ -104,7 +139,7 @@ export default function ContactPage() {
 
             <a
               className="btn btn-whatsapp full-btn"
-              href={`https://wa.me/${clientData.business.whatsapp}?text=${encodeURIComponent(
+              href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
                 'Hello SM Properties, I would like to connect regarding a property in Thane.'
               )}`}
               target="_blank"
@@ -119,12 +154,12 @@ export default function ContactPage() {
             {sent ? (
               <div className="success-state">
                 <CheckCircle2 size={46} strokeWidth={1.6} />
-                <span className="eyebrow">DEMO CONFIRMATION</span>
+                <span className="eyebrow">ENQUIRY RECEIVED</span>
                 <h3>
                   Thank you, <em>{name.split(' ')[0]}.</em>
                 </h3>
                 <p>
-                  Your enquiry regarding <strong>{topic}</strong> has passed frontend validation. No message was sent to a server in this frontend-only showcase.
+                  Your enquiry regarding <strong>{topic}</strong> has been saved. Our team will get back to you soon.
                 </p>
                 <button
                   type="button"
@@ -138,9 +173,19 @@ export default function ContactPage() {
                 </button>
               </div>
             ) : (
-              <form className="form-stack" onSubmit={handleSubmit} noValidate>
+              <form className="form-stack" onSubmit={(e) => void handleSubmit(e)} noValidate>
                 <span className="eyebrow">SEND AN ENQUIRY</span>
                 <h3>What can we help you with?</h3>
+                <input
+                  type="text"
+                  name="website"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{ display: 'none' }}
+                />
                 <div className="form-two">
                   <label className="form-field">
                     <span>Your name *</span>
@@ -188,11 +233,11 @@ export default function ContactPage() {
                   />
                 </label>
                 {error && <p className="form-error">{error}</p>}
-                <button type="submit" className="btn btn-dark full-btn">
-                  Send enquiry <ArrowUpRight size={16} />
+                <button type="submit" disabled={submitting} className="btn btn-dark full-btn">
+                  {submitting ? 'Sending...' : 'Send enquiry'} <ArrowUpRight size={16} />
                 </button>
                 <p className="form-disclaimer">
-                  Frontend demonstration only. Please use phone or WhatsApp links above for live communication once configured.
+                  Your enquiry is stored securely and reviewed directly by SM Properties.
                 </p>
               </form>
             )}

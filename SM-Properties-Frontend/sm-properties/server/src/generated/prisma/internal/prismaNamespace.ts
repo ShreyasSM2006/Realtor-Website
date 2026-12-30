@@ -403,7 +403,9 @@ export const ModelName = {
   Amenity: 'Amenity',
   PropertyAmenity: 'PropertyAmenity',
   Inquiry: 'Inquiry',
+  SiteVisit: 'SiteVisit',
   OwnerSubmission: 'OwnerSubmission',
+  SiteSettings: 'SiteSettings',
   Admin: 'Admin'
 } as const
 
@@ -420,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "location" | "property" | "propertyImage" | "amenity" | "propertyAmenity" | "inquiry" | "ownerSubmission" | "admin"
+    modelProps: "location" | "property" | "propertyImage" | "amenity" | "propertyAmenity" | "inquiry" | "siteVisit" | "ownerSubmission" | "siteSettings" | "admin"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -868,6 +870,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SiteVisit: {
+      payload: Prisma.$SiteVisitPayload<ExtArgs>
+      fields: Prisma.SiteVisitFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SiteVisitFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteVisitPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SiteVisitFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteVisitPayload>
+        }
+        findFirst: {
+          args: Prisma.SiteVisitFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteVisitPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SiteVisitFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteVisitPayload>
+        }
+        findMany: {
+          args: Prisma.SiteVisitFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteVisitPayload>[]
+        }
+        create: {
+          args: Prisma.SiteVisitCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteVisitPayload>
+        }
+        createMany: {
+          args: Prisma.SiteVisitCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SiteVisitCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteVisitPayload>[]
+        }
+        delete: {
+          args: Prisma.SiteVisitDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteVisitPayload>
+        }
+        update: {
+          args: Prisma.SiteVisitUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteVisitPayload>
+        }
+        deleteMany: {
+          args: Prisma.SiteVisitDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SiteVisitUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SiteVisitUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteVisitPayload>[]
+        }
+        upsert: {
+          args: Prisma.SiteVisitUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteVisitPayload>
+        }
+        aggregate: {
+          args: Prisma.SiteVisitAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSiteVisit>
+        }
+        groupBy: {
+          args: Prisma.SiteVisitGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SiteVisitGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SiteVisitCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SiteVisitCountAggregateOutputType> | number
+        }
+      }
+    }
     OwnerSubmission: {
       payload: Prisma.$OwnerSubmissionPayload<ExtArgs>
       fields: Prisma.OwnerSubmissionFieldRefs
@@ -939,6 +1015,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.OwnerSubmissionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.OwnerSubmissionCountAggregateOutputType> | number
+        }
+      }
+    }
+    SiteSettings: {
+      payload: Prisma.$SiteSettingsPayload<ExtArgs>
+      fields: Prisma.SiteSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SiteSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SiteSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.SiteSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SiteSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.SiteSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.SiteSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.SiteSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SiteSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.SiteSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteSettingsPayload>
+        }
+        update: {
+          args: Prisma.SiteSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.SiteSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SiteSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SiteSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.SiteSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.SiteSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSiteSettings>
+        }
+        groupBy: {
+          args: Prisma.SiteSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SiteSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SiteSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SiteSettingsCountAggregateOutputType> | number
         }
       }
     }
@@ -1057,6 +1207,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 export const LocationScalarFieldEnum = {
   id: 'id',
+  slug: 'slug',
   locality: 'locality',
   city: 'city',
   state: 'state',
@@ -1076,6 +1227,7 @@ export const PropertyScalarFieldEnum = {
   slug: 'slug',
   title: 'title',
   description: 'description',
+  highlights: 'highlights',
   category: 'category',
   propertyType: 'propertyType',
   listingPurpose: 'listingPurpose',
@@ -1095,6 +1247,8 @@ export const PropertyScalarFieldEnum = {
   address: 'address',
   status: 'status',
   isFeatured: 'isFeatured',
+  publishedAt: 'publishedAt',
+  archivedAt: 'archivedAt',
   locationId: 'locationId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1108,6 +1262,7 @@ export const PropertyImageScalarFieldEnum = {
   storageKey: 'storageKey',
   imageUrl: 'imageUrl',
   altText: 'altText',
+  provider: 'provider',
   isPrimary: 'isPrimary',
   displayOrder: 'displayOrder',
   propertyId: 'propertyId',
@@ -1140,7 +1295,10 @@ export const InquiryScalarFieldEnum = {
   name: 'name',
   email: 'email',
   phone: 'phone',
+  topic: 'topic',
+  source: 'source',
   message: 'message',
+  internalNotes: 'internalNotes',
   status: 'status',
   propertyId: 'propertyId',
   createdAt: 'createdAt',
@@ -1148,6 +1306,26 @@ export const InquiryScalarFieldEnum = {
 } as const
 
 export type InquiryScalarFieldEnum = (typeof InquiryScalarFieldEnum)[keyof typeof InquiryScalarFieldEnum]
+
+
+export const SiteVisitScalarFieldEnum = {
+  id: 'id',
+  customerName: 'customerName',
+  email: 'email',
+  phone: 'phone',
+  propertyId: 'propertyId',
+  propertyTitle: 'propertyTitle',
+  propertyReference: 'propertyReference',
+  visitDate: 'visitDate',
+  visitTime: 'visitTime',
+  message: 'message',
+  notes: 'notes',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SiteVisitScalarFieldEnum = (typeof SiteVisitScalarFieldEnum)[keyof typeof SiteVisitScalarFieldEnum]
 
 
 export const OwnerSubmissionScalarFieldEnum = {
@@ -1160,16 +1338,42 @@ export const OwnerSubmissionScalarFieldEnum = {
   location: 'location',
   category: 'category',
   listingPurpose: 'listingPurpose',
+  furnishing: 'furnishing',
   bedrooms: 'bedrooms',
   area: 'area',
   expectedPrice: 'expectedPrice',
+  ownershipStatus: 'ownershipStatus',
+  timeline: 'timeline',
   details: 'details',
+  internalNotes: 'internalNotes',
+  convertedPropertyId: 'convertedPropertyId',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type OwnerSubmissionScalarFieldEnum = (typeof OwnerSubmissionScalarFieldEnum)[keyof typeof OwnerSubmissionScalarFieldEnum]
+
+
+export const SiteSettingsScalarFieldEnum = {
+  id: 'id',
+  businessName: 'businessName',
+  representativeName: 'representativeName',
+  businessEmail: 'businessEmail',
+  businessPhone: 'businessPhone',
+  whatsappNumber: 'whatsappNumber',
+  businessAddress: 'businessAddress',
+  businessHours: 'businessHours',
+  notifyEnquiries: 'notifyEnquiries',
+  notifySiteVisits: 'notifySiteVisits',
+  notifyOwnerSubmissions: 'notifyOwnerSubmissions',
+  showFeaturedProperties: 'showFeaturedProperties',
+  showTestimonials: 'showTestimonials',
+  maintenanceMode: 'maintenanceMode',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SiteSettingsScalarFieldEnum = (typeof SiteSettingsScalarFieldEnum)[keyof typeof SiteSettingsScalarFieldEnum]
 
 
 export const AdminScalarFieldEnum = {
@@ -1376,6 +1580,20 @@ export type ListEnumInquiryStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'SiteVisitStatus'
+ */
+export type EnumSiteVisitStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SiteVisitStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SiteVisitStatus[]'
+ */
+export type ListEnumSiteVisitStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SiteVisitStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'SubmissionStatus'
  */
 export type EnumSubmissionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SubmissionStatus'>
@@ -1559,7 +1777,9 @@ export type GlobalOmitConfig = {
   amenity?: Prisma.AmenityOmit
   propertyAmenity?: Prisma.PropertyAmenityOmit
   inquiry?: Prisma.InquiryOmit
+  siteVisit?: Prisma.SiteVisitOmit
   ownerSubmission?: Prisma.OwnerSubmissionOmit
+  siteSettings?: Prisma.SiteSettingsOmit
   admin?: Prisma.AdminOmit
 }
 

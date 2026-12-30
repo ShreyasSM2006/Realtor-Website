@@ -39,6 +39,7 @@ export type PropertyImageMinAggregateOutputType = {
   storageKey: string | null
   imageUrl: string | null
   altText: string | null
+  provider: string | null
   isPrimary: boolean | null
   displayOrder: number | null
   propertyId: string | null
@@ -50,6 +51,7 @@ export type PropertyImageMaxAggregateOutputType = {
   storageKey: string | null
   imageUrl: string | null
   altText: string | null
+  provider: string | null
   isPrimary: boolean | null
   displayOrder: number | null
   propertyId: string | null
@@ -61,6 +63,7 @@ export type PropertyImageCountAggregateOutputType = {
   storageKey: number
   imageUrl: number
   altText: number
+  provider: number
   isPrimary: number
   displayOrder: number
   propertyId: number
@@ -82,6 +85,7 @@ export type PropertyImageMinAggregateInputType = {
   storageKey?: true
   imageUrl?: true
   altText?: true
+  provider?: true
   isPrimary?: true
   displayOrder?: true
   propertyId?: true
@@ -93,6 +97,7 @@ export type PropertyImageMaxAggregateInputType = {
   storageKey?: true
   imageUrl?: true
   altText?: true
+  provider?: true
   isPrimary?: true
   displayOrder?: true
   propertyId?: true
@@ -104,6 +109,7 @@ export type PropertyImageCountAggregateInputType = {
   storageKey?: true
   imageUrl?: true
   altText?: true
+  provider?: true
   isPrimary?: true
   displayOrder?: true
   propertyId?: true
@@ -202,6 +208,7 @@ export type PropertyImageGroupByOutputType = {
   storageKey: string
   imageUrl: string | null
   altText: string | null
+  provider: string
   isPrimary: boolean
   displayOrder: number
   propertyId: string
@@ -236,6 +243,7 @@ export type PropertyImageWhereInput = {
   storageKey?: Prisma.StringFilter<"PropertyImage"> | string
   imageUrl?: Prisma.StringNullableFilter<"PropertyImage"> | string | null
   altText?: Prisma.StringNullableFilter<"PropertyImage"> | string | null
+  provider?: Prisma.StringFilter<"PropertyImage"> | string
   isPrimary?: Prisma.BoolFilter<"PropertyImage"> | boolean
   displayOrder?: Prisma.IntFilter<"PropertyImage"> | number
   propertyId?: Prisma.StringFilter<"PropertyImage"> | string
@@ -248,6 +256,7 @@ export type PropertyImageOrderByWithRelationInput = {
   storageKey?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   altText?: Prisma.SortOrderInput | Prisma.SortOrder
+  provider?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   propertyId?: Prisma.SortOrder
@@ -263,6 +272,7 @@ export type PropertyImageWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.PropertyImageWhereInput | Prisma.PropertyImageWhereInput[]
   imageUrl?: Prisma.StringNullableFilter<"PropertyImage"> | string | null
   altText?: Prisma.StringNullableFilter<"PropertyImage"> | string | null
+  provider?: Prisma.StringFilter<"PropertyImage"> | string
   isPrimary?: Prisma.BoolFilter<"PropertyImage"> | boolean
   displayOrder?: Prisma.IntFilter<"PropertyImage"> | number
   propertyId?: Prisma.StringFilter<"PropertyImage"> | string
@@ -275,6 +285,7 @@ export type PropertyImageOrderByWithAggregationInput = {
   storageKey?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   altText?: Prisma.SortOrderInput | Prisma.SortOrder
+  provider?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   propertyId?: Prisma.SortOrder
@@ -294,6 +305,7 @@ export type PropertyImageScalarWhereWithAggregatesInput = {
   storageKey?: Prisma.StringWithAggregatesFilter<"PropertyImage"> | string
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"PropertyImage"> | string | null
   altText?: Prisma.StringNullableWithAggregatesFilter<"PropertyImage"> | string | null
+  provider?: Prisma.StringWithAggregatesFilter<"PropertyImage"> | string
   isPrimary?: Prisma.BoolWithAggregatesFilter<"PropertyImage"> | boolean
   displayOrder?: Prisma.IntWithAggregatesFilter<"PropertyImage"> | number
   propertyId?: Prisma.StringWithAggregatesFilter<"PropertyImage"> | string
@@ -305,6 +317,7 @@ export type PropertyImageCreateInput = {
   storageKey: string
   imageUrl?: string | null
   altText?: string | null
+  provider?: string
   isPrimary?: boolean
   displayOrder?: number
   createdAt?: Date | string
@@ -316,6 +329,7 @@ export type PropertyImageUncheckedCreateInput = {
   storageKey: string
   imageUrl?: string | null
   altText?: string | null
+  provider?: string
   isPrimary?: boolean
   displayOrder?: number
   propertyId: string
@@ -327,6 +341,7 @@ export type PropertyImageUpdateInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -338,6 +353,7 @@ export type PropertyImageUncheckedUpdateInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   propertyId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -349,6 +365,7 @@ export type PropertyImageCreateManyInput = {
   storageKey: string
   imageUrl?: string | null
   altText?: string | null
+  provider?: string
   isPrimary?: boolean
   displayOrder?: number
   propertyId: string
@@ -360,6 +377,7 @@ export type PropertyImageUpdateManyMutationInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -370,6 +388,7 @@ export type PropertyImageUncheckedUpdateManyInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   propertyId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -391,6 +410,7 @@ export type PropertyImageCountOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   altText?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   propertyId?: Prisma.SortOrder
@@ -406,6 +426,7 @@ export type PropertyImageMaxOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   altText?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   propertyId?: Prisma.SortOrder
@@ -417,6 +438,7 @@ export type PropertyImageMinOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   altText?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   propertyId?: Prisma.SortOrder
@@ -482,6 +504,7 @@ export type PropertyImageCreateWithoutPropertyInput = {
   storageKey: string
   imageUrl?: string | null
   altText?: string | null
+  provider?: string
   isPrimary?: boolean
   displayOrder?: number
   createdAt?: Date | string
@@ -492,6 +515,7 @@ export type PropertyImageUncheckedCreateWithoutPropertyInput = {
   storageKey: string
   imageUrl?: string | null
   altText?: string | null
+  provider?: string
   isPrimary?: boolean
   displayOrder?: number
   createdAt?: Date | string
@@ -531,6 +555,7 @@ export type PropertyImageScalarWhereInput = {
   storageKey?: Prisma.StringFilter<"PropertyImage"> | string
   imageUrl?: Prisma.StringNullableFilter<"PropertyImage"> | string | null
   altText?: Prisma.StringNullableFilter<"PropertyImage"> | string | null
+  provider?: Prisma.StringFilter<"PropertyImage"> | string
   isPrimary?: Prisma.BoolFilter<"PropertyImage"> | boolean
   displayOrder?: Prisma.IntFilter<"PropertyImage"> | number
   propertyId?: Prisma.StringFilter<"PropertyImage"> | string
@@ -542,6 +567,7 @@ export type PropertyImageCreateManyPropertyInput = {
   storageKey: string
   imageUrl?: string | null
   altText?: string | null
+  provider?: string
   isPrimary?: boolean
   displayOrder?: number
   createdAt?: Date | string
@@ -552,6 +578,7 @@ export type PropertyImageUpdateWithoutPropertyInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -562,6 +589,7 @@ export type PropertyImageUncheckedUpdateWithoutPropertyInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -572,6 +600,7 @@ export type PropertyImageUncheckedUpdateManyWithoutPropertyInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -584,6 +613,7 @@ export type PropertyImageSelect<ExtArgs extends runtime.Types.Extensions.Interna
   storageKey?: boolean
   imageUrl?: boolean
   altText?: boolean
+  provider?: boolean
   isPrimary?: boolean
   displayOrder?: boolean
   propertyId?: boolean
@@ -596,6 +626,7 @@ export type PropertyImageSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   storageKey?: boolean
   imageUrl?: boolean
   altText?: boolean
+  provider?: boolean
   isPrimary?: boolean
   displayOrder?: boolean
   propertyId?: boolean
@@ -608,6 +639,7 @@ export type PropertyImageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   storageKey?: boolean
   imageUrl?: boolean
   altText?: boolean
+  provider?: boolean
   isPrimary?: boolean
   displayOrder?: boolean
   propertyId?: boolean
@@ -620,13 +652,14 @@ export type PropertyImageSelectScalar = {
   storageKey?: boolean
   imageUrl?: boolean
   altText?: boolean
+  provider?: boolean
   isPrimary?: boolean
   displayOrder?: boolean
   propertyId?: boolean
   createdAt?: boolean
 }
 
-export type PropertyImageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "storageKey" | "imageUrl" | "altText" | "isPrimary" | "displayOrder" | "propertyId" | "createdAt", ExtArgs["result"]["propertyImage"]>
+export type PropertyImageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "storageKey" | "imageUrl" | "altText" | "provider" | "isPrimary" | "displayOrder" | "propertyId" | "createdAt", ExtArgs["result"]["propertyImage"]>
 export type PropertyImageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   property?: boolean | Prisma.PropertyDefaultArgs<ExtArgs>
 }
@@ -647,6 +680,7 @@ export type $PropertyImagePayload<ExtArgs extends runtime.Types.Extensions.Inter
     storageKey: string
     imageUrl: string | null
     altText: string | null
+    provider: string
     isPrimary: boolean
     displayOrder: number
     propertyId: string
@@ -1079,6 +1113,7 @@ export interface PropertyImageFieldRefs {
   readonly storageKey: Prisma.FieldRef<"PropertyImage", 'String'>
   readonly imageUrl: Prisma.FieldRef<"PropertyImage", 'String'>
   readonly altText: Prisma.FieldRef<"PropertyImage", 'String'>
+  readonly provider: Prisma.FieldRef<"PropertyImage", 'String'>
   readonly isPrimary: Prisma.FieldRef<"PropertyImage", 'Boolean'>
   readonly displayOrder: Prisma.FieldRef<"PropertyImage", 'Int'>
   readonly propertyId: Prisma.FieldRef<"PropertyImage", 'String'>

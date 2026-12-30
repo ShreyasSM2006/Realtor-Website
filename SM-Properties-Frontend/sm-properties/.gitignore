@@ -31,3 +31,7 @@ Thumbs.db
 # Temporary files
 .tmp/
 .cache/
+
+# Local uploaded images (development fallback)
+server/uploads/
+uploads/

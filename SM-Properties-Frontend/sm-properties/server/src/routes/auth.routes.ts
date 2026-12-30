@@ -1,16 +1,24 @@
-
 import { Router } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { prisma } from "../config/database.js";
 import { requireAdmin } from "../middleware/auth.middleware.js";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
+import { loginLimiter } from "../middleware/rateLimit.js";
+import { env, getAuthCookieOptions } from "../config/env.js";
+import { AppError, asyncHandler } from "../utils/errors.js";
+import {
+  adminPasswordUpdateSchema,
+  adminProfileUpdateSchema,
+} from "../validators/schemas.js";
 
 const router = Router();
 
-router.post("/login", async (req, res) => {
-  try {
-    const { email, password } = req.body;
+router.post(
+  "/login",
+  loginLimiter,
+  asyncHandler(async (req, res) => {
+    const { email, password } = req.body ?? {};
 
     if (
       typeof email !== "string" ||
@@ -18,11 +26,7 @@ router.post("/login", async (req, res) => {
       !email.trim() ||
       !password
     ) {
-      res.status(400).json({
-        success: false,
-        message: "Email and password are required",
-      });
-      return;
+      throw new AppError(400, "Email and password are required");
     }
 
     const admin = await prisma.admin.findUnique({
@@ -32,45 +36,24 @@ router.post("/login", async (req, res) => {
     });
 
     if (!admin) {
-      res.status(401).json({
-        success: false,
-        message: "Invalid email or password",
-      });
-      return;
+      throw new AppError(401, "Invalid email or password");
     }
 
-    const passwordMatches = await bcrypt.compare(
-      password,
-      admin.passwordHash
-    );
+    const passwordMatches = await bcrypt.compare(password, admin.passwordHash);
 
     if (!passwordMatches) {
-      res.status(401).json({
-        success: false,
-        message: "Invalid email or password",
-      });
-      return;
+      throw new AppError(401, "Invalid email or password");
     }
 
-    const jwtSecret = process.env.JWT_SECRET;
-
-    if (!jwtSecret) {
+    if (!env.JWT_SECRET) {
       throw new Error("JWT_SECRET is not configured");
     }
 
-    const token = jwt.sign(
-      { adminId: admin.id },
-      jwtSecret,
-      { expiresIn: "1d" }
-    );
-
-    res.cookie("sm_admin_token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 24 * 60 * 60 * 1000,
-      path: "/",
+    const token = jwt.sign({ adminId: admin.id }, env.JWT_SECRET, {
+      expiresIn: "1d",
     });
+
+    res.cookie("sm_admin_token", token, getAuthCookieOptions());
 
     res.status(200).json({
       success: true,
@@ -81,24 +64,15 @@ router.post("/login", async (req, res) => {
         email: admin.email,
       },
     });
-  } catch (error) {
-    console.error("Admin login error:", error);
+  })
+);
 
-    res.status(500).json({
-      success: false,
-      message: "Something went wrong during login",
-    });
-  }
-});
-
-router.get("/me", requireAdmin, async (req: AuthenticatedRequest, res) => {
-  try {
+router.get(
+  "/me",
+  requireAdmin,
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
     if (!req.adminId) {
-      res.status(401).json({
-        success: false,
-        message: "Authentication required",
-      });
-      return;
+      throw new AppError(401, "Authentication required");
     }
 
     const admin = await prisma.admin.findUnique({
@@ -111,34 +85,82 @@ router.get("/me", requireAdmin, async (req: AuthenticatedRequest, res) => {
     });
 
     if (!admin) {
-      res.status(401).json({
-        success: false,
-        message: "Admin account not found",
-      });
-      return;
+      throw new AppError(401, "Admin account not found");
     }
 
     res.status(200).json({
       success: true,
       admin,
     });
-  } catch (error) {
-    console.error("Fetch admin session error:", error);
+  })
+);
 
-    res.status(500).json({
-      success: false,
-      message: "Unable to verify admin session",
+router.put(
+  "/profile",
+  requireAdmin,
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    if (!req.adminId) throw new AppError(401, "Authentication required");
+
+    const parsed = adminProfileUpdateSchema.parse(req.body);
+    const normalizedEmail = parsed.email.toLowerCase();
+
+    const conflict = await prisma.admin.findFirst({
+      where: { email: normalizedEmail, id: { not: req.adminId } },
     });
-  }
-});
+    if (conflict) {
+      throw new AppError(409, "Another admin account already uses this email.");
+    }
 
-router.post("/logout", (req, res) => {
-  res.clearCookie("sm_admin_token", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-  });
+    const admin = await prisma.admin.update({
+      where: { id: req.adminId },
+      data: { name: parsed.name, email: normalizedEmail },
+      select: { id: true, name: true, email: true },
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Admin profile updated.",
+      admin,
+    });
+  })
+);
+
+router.put(
+  "/password",
+  requireAdmin,
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    if (!req.adminId) throw new AppError(401, "Authentication required");
+
+    const parsed = adminPasswordUpdateSchema.parse(req.body);
+    const admin = await prisma.admin.findUnique({
+      where: { id: req.adminId },
+    });
+    if (!admin) throw new AppError(404, "Admin account not found.");
+
+    const matches = await bcrypt.compare(
+      parsed.currentPassword,
+      admin.passwordHash
+    );
+    if (!matches) {
+      throw new AppError(400, "Current password is incorrect.");
+    }
+
+    const passwordHash = await bcrypt.hash(parsed.newPassword, 12);
+    await prisma.admin.update({
+      where: { id: req.adminId },
+      data: { passwordHash },
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Password updated successfully.",
+    });
+  })
+);
+
+router.post("/logout", (_req, res) => {
+  const { maxAge: _omit, ...clearOpts } = getAuthCookieOptions();
+  res.clearCookie("sm_admin_token", clearOpts);
 
   res.status(200).json({
     success: true,

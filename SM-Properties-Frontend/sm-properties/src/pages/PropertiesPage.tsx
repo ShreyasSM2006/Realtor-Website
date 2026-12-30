@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react'
-import { allAmenities, filterLocations, properties, propertyTypes } from '../data'
+import { allAmenities, filterLocations, propertyTypes } from '../data'
+import type { Property } from '../types'
 import { formatMoneyShort, useDocumentTitle } from '../hooks'
+import { publicService, type ApiLocation } from '../services/publicService'
 import { PropertyCard } from '../components/UI'
 
 type Filters = {
@@ -68,11 +70,60 @@ export default function PropertiesPage() {
   const [params, setParams] = useSearchParams()
   const [f, setF] = useState<Filters>(() => readFiltersFromParams(params))
   const [sort, setSort] = useState('newest')
+  const [page, setPage] = useState(1)
   const [drawerOpen, setDrawerOpen] = useState(false)
+
+  const [results, setResults] = useState<Property[]>([])
+  const [totalCount, setTotalCount] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
+  const [locations, setLocations] = useState<ApiLocation[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     setF(readFiltersFromParams(params))
+    setPage(1)
   }, [params])
+
+  useEffect(() => {
+    publicService.getLocations().then(setLocations).catch(() => undefined)
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    const timer = window.setTimeout(async () => {
+      setLoading(true)
+      setError('')
+      try {
+        const res = await publicService.getProperties({
+          ...f,
+          sort,
+          page,
+          limit: 12,
+        })
+        if (!active) return
+        setResults(res.items)
+        setTotalCount(res.pagination.total)
+        setTotalPages(res.pagination.totalPages)
+      } catch (err) {
+        if (!active) return
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to load properties right now. Please try again.'
+        )
+        setResults([])
+        setTotalCount(0)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }, f.search ? 220 : 0)
+
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [f, sort, page])
 
   useEffect(() => {
     if (!drawerOpen) return
@@ -84,6 +135,7 @@ export default function PropertiesPage() {
 
   const update = (next: Filters) => {
     setF(next)
+    setPage(1)
     const p = new URLSearchParams()
     ;(Object.entries(next) as [keyof Filters, string | string[]][]).forEach(([k, v]) => {
       if (Array.isArray(v)) {
@@ -102,52 +154,14 @@ export default function PropertiesPage() {
     })
   }
 
-  const results = useMemo(() => {
-    let arr = properties.filter(p => p.status === 'AVAILABLE')
-
-    if (f.listingType) arr = arr.filter(p => p.listingType === f.listingType)
-    if (f.category) arr = arr.filter(p => p.category === f.category)
-    if (f.type) arr = arr.filter(p => p.type === f.type)
-    if (f.location.length) arr = arr.filter(p => f.location.includes(p.locality))
-    if (f.bhk.length) {
-      arr = arr.filter(p => {
-        const key = p.bhk === 0 ? 'Commercial' : p.bhk >= 5 ? '5+' : String(p.bhk)
-        return f.bhk.includes(key)
-      })
-    }
-    if (f.minPrice && !Number.isNaN(Number(f.minPrice))) {
-      arr = arr.filter(p => p.price >= Number(f.minPrice))
-    }
-    if (f.maxPrice && !Number.isNaN(Number(f.maxPrice))) {
-      arr = arr.filter(p => p.price <= Number(f.maxPrice))
-    }
-    if (f.minArea && !Number.isNaN(Number(f.minArea))) {
-      arr = arr.filter(p => p.area >= Number(f.minArea))
-    }
-    if (f.maxArea && !Number.isNaN(Number(f.maxArea))) {
-      arr = arr.filter(p => p.area <= Number(f.maxArea))
-    }
-    if (f.furnishing) arr = arr.filter(p => p.furnishing === f.furnishing)
-    if (f.possession) arr = arr.filter(p => p.possession === f.possession)
-    if (f.amenities.length) {
-      arr = arr.filter(p => f.amenities.every(a => p.amenities.includes(a)))
-    }
-    if (f.search.trim()) {
-      const q = f.search.trim().toLowerCase()
-      arr = arr.filter(p =>
-        `${p.title} ${p.location} ${p.locality} ${p.type} ${p.category} ${p.id} ${p.description}`
-          .toLowerCase()
-          .includes(q)
-      )
-    }
-
-    return [...arr].sort((a, b) => {
-      if (sort === 'price-low') return a.price - b.price
-      if (sort === 'price-high') return b.price - a.price
-      if (sort === 'area') return b.area - a.area
-      return b.date.localeCompare(a.date)
-    })
-  }, [f, sort])
+  const locationOptions =
+    locations.length > 0
+      ? locations.map((l) => ({
+          value: l.slug,
+          label: l.locality,
+          count: l.propertyCount ?? 0,
+        }))
+      : filterLocations.map((l) => ({ ...l, count: undefined as number | undefined }))
 
   const activeChips = useMemo(() => {
     const chips: { key: string; label: string; remove: () => void }[] = []
@@ -173,7 +187,7 @@ export default function PropertiesPage() {
       })
     }
     f.location.forEach(loc => {
-      const label = filterLocations.find(x => x.value === loc)?.label || loc
+      const label = locationOptions.find(x => x.value === loc)?.label || loc
       chips.push({
         key: `loc-${loc}`,
         label,
@@ -244,7 +258,7 @@ export default function PropertiesPage() {
       })
     }
     return chips
-  }, [f])
+  }, [f, locationOptions])
 
   const activeCount = activeChips.length
 
@@ -329,20 +343,19 @@ export default function PropertiesPage() {
       <div className="filter-group">
         <span className="filter-label">Location</span>
         <div className="filter-check-list">
-          {filterLocations.map(loc => {
-            const count = properties.filter(p => p.locality === loc.value).length
-            return (
-              <label className="checkline" key={loc.value}>
-                <input
-                  type="checkbox"
-                  checked={f.location.includes(loc.value)}
-                  onChange={() => toggleArr('location', loc.value)}
-                />
-                <span className="checkline-text">{loc.label}</span>
-                <span className="checkline-count">{count}</span>
-              </label>
-            )
-          })}
+          {locationOptions.map(loc => (
+            <label className="checkline" key={loc.value}>
+              <input
+                type="checkbox"
+                checked={f.location.includes(loc.value)}
+                onChange={() => toggleArr('location', loc.value)}
+              />
+              <span className="checkline-text">{loc.label}</span>
+              {loc.count !== undefined && (
+                <span className="checkline-count">{loc.count}</span>
+              )}
+            </label>
+          ))}
         </div>
       </div>
 
@@ -462,7 +475,6 @@ export default function PropertiesPage() {
 
   return (
     <main className="page-main">
-      {/* Compact Header + Search */}
       <section className="listing-hero">
         <div className="container">
           <div className="listing-hero-top">
@@ -475,12 +487,12 @@ export default function PropertiesPage() {
                 Find a place that <em>feels like yours.</em>
               </h1>
               <p>
-                Explore curated residential and commercial properties across Thane.
+                Explore published residential and commercial properties across Thane.
               </p>
             </div>
             <div className="listing-count-pill">
-              <strong>{results.length}</strong>
-              <span>{results.length === 1 ? 'Property' : 'Properties'} available</span>
+              <strong>{totalCount}</strong>
+              <span>{totalCount === 1 ? 'Property' : 'Properties'} available</span>
             </div>
           </div>
 
@@ -516,7 +528,6 @@ export default function PropertiesPage() {
         </div>
       </section>
 
-      {/* Main Listing Portal Layout */}
       <section className="listing-portal container">
         <aside className="filters-sidebar" aria-label="Property filters">
           <div className="filters-sidebar-head">
@@ -538,12 +549,12 @@ export default function PropertiesPage() {
           <div className="results-toolbar">
             <div className="results-summary">
               <h2>
-                {results.length} {results.length === 1 ? 'property' : 'properties'}
+                {totalCount} {totalCount === 1 ? 'property' : 'properties'}
               </h2>
               <span>
                 {activeCount > 0
                   ? `Filtered by ${activeCount} ${activeCount === 1 ? 'criterion' : 'criteria'}`
-                  : 'Showing all available listings in Thane'}
+                  : 'Showing all published listings in Thane'}
               </span>
             </div>
 
@@ -585,12 +596,71 @@ export default function PropertiesPage() {
             </div>
           )}
 
-          {results.length > 0 ? (
+          {error ? (
+            <div className="empty-state">
+              <h3>Unable to load properties</h3>
+              <p>{error}</p>
+              <button
+                type="button"
+                className="btn btn-dark"
+                onClick={() => update({ ...f })}
+              >
+                Retry
+              </button>
+            </div>
+          ) : loading ? (
             <div className="property-grid results-grid">
-              {results.map(p => (
-                <PropertyCard key={p.id} property={p} />
+              {[1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  style={{
+                    height: '380px',
+                    background: 'var(--ivory-alt)',
+                    border: '1px solid var(--line)',
+                  }}
+                />
               ))}
             </div>
+          ) : results.length > 0 ? (
+            <>
+              <div className="property-grid results-grid">
+                {results.map(p => (
+                  <PropertyCard key={p.id} property={p} />
+                ))}
+              </div>
+
+              {totalPages > 1 && (
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    gap: '12px',
+                    marginTop: '36px',
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="btn btn-outline-dark btn-sm"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  >
+                    Previous
+                  </button>
+                  <span style={{ fontSize: '14px', color: 'var(--muted)' }}>
+                    Page {page} of {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-outline-dark btn-sm"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
             <div className="empty-state">
               <div className="empty-state-icon">
@@ -612,7 +682,6 @@ export default function PropertiesPage() {
         </div>
       </section>
 
-      {/* Mobile Filter Drawer */}
       <AnimatePresence>
         {drawerOpen && (
           <motion.div
@@ -654,7 +723,7 @@ export default function PropertiesPage() {
                   className="btn btn-dark"
                   onClick={() => setDrawerOpen(false)}
                 >
-                  Show {results.length} {results.length === 1 ? 'result' : 'results'}
+                  Show {totalCount} {totalCount === 1 ? 'result' : 'results'}
                 </button>
               </div>
             </motion.div>

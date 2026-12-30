@@ -1,5 +1,4 @@
-
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Building2,
@@ -9,7 +8,8 @@ import {
   Settings,
   LogOut,
   Menu,
-  X
+  X,
+  ExternalLink
 } from 'lucide-react'
 import { useState } from 'react'
 import { useAdminAuth } from './AdminAuthContext'
@@ -28,10 +28,12 @@ export default function AdminLayout() {
   const navigate = useNavigate()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await logout()
     navigate('/admin/login', { replace: true })
   }
+
+  const initial = (admin?.name?.trim()?.[0] || 'A').toUpperCase()
 
   const sidebar = (
     <div className="h-full flex flex-col bg-[#172b24] text-white">
@@ -69,9 +71,18 @@ export default function AdminLayout() {
         })}
       </nav>
 
-      <div className="p-4 border-t border-white/10">
+      <div className="p-4 border-t border-white/10 space-y-1">
+        <Link
+          to="/"
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-3 w-full px-3 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-white/10 rounded-lg"
+        >
+          <ExternalLink size={17} />
+          View Website
+        </Link>
         <button
-          onClick={handleLogout}
+          onClick={() => void handleLogout()}
           className="flex items-center gap-3 w-full px-3 py-3 text-sm text-gray-300 hover:text-white hover:bg-white/10 rounded-lg"
         >
           <LogOut size={19} />
@@ -118,23 +129,17 @@ export default function AdminLayout() {
               <Menu size={23} />
             </button>
 
-            <span className="font-medium text-gray-700">
-              Administration
-            </span>
+            <span className="font-medium text-gray-700">Administration</span>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="hidden sm:block text-right">
-              <p className="text-sm font-medium text-gray-800">
-                {admin?.name}
-              </p>
-              <p className="text-xs text-gray-500">
-                Administrator
-              </p>
+              <p className="text-sm font-medium text-gray-800">{admin?.name}</p>
+              <p className="text-xs text-gray-500">{admin?.email}</p>
             </div>
 
             <div className="w-9 h-9 rounded-full bg-[#dce8df] text-[#172b24] flex items-center justify-center font-semibold">
-              A
+              {initial}
             </div>
           </div>
         </header>

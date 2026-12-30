@@ -1,13 +1,20 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, MapPin } from 'lucide-react'
 import { clientData } from '../config'
-import { editorialImages, filterLocations, properties } from '../data'
+import { editorialImages, filterLocations } from '../data'
+import { publicService, type ApiLocation } from '../services/publicService'
 import { useDocumentTitle } from '../hooks'
 import { CTASection, PageHero, Reveal, SectionHead } from '../components/UI'
 import { PropertyImage } from '../components/PropertyImage'
 
 export default function AboutPage() {
   useDocumentTitle('About SM Properties')
+  const [liveLocations, setLiveLocations] = useState<ApiLocation[]>([])
+
+  useEffect(() => {
+    publicService.getLocations().then(setLiveLocations).catch(() => undefined)
+  }, [])
 
   return (
     <main className="page-main">
@@ -118,8 +125,9 @@ export default function AboutPage() {
           />
           <div className="areas-chip-grid">
             {filterLocations.map(loc => {
+              const live = liveLocations.find(x => x.slug === loc.value)
               const info = clientData.locations.find(x => x.slug === loc.value)
-              const count = properties.filter(p => p.locality === loc.value).length
+              const count = live?.propertyCount ?? 0
               return (
                 <Link
                   key={loc.value}

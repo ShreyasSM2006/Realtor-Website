@@ -1,7 +1,8 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, GitCompareArrows, Plus, Trash2, X } from 'lucide-react'
-import { properties } from '../data'
 import type { Property } from '../types'
+import { publicService } from '../services/publicService'
 import { useStore } from '../context'
 import { useDocumentTitle } from '../hooks'
 import { PageHero } from '../components/UI'
@@ -10,8 +11,26 @@ import { PropertyImage } from '../components/PropertyImage'
 export default function ComparePage() {
   useDocumentTitle('Compare Properties')
   const { compare, toggleCompare, clearCompare } = useStore()
+  const [allProps, setAllProps] = useState<Property[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    publicService
+      .getProperties({ limit: 50 })
+      .then((res) => {
+        if (active) setAllProps(res.items)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
   const selected = compare
-    .map(id => properties.find(p => p.id === id))
+    .map(id => allProps.find(p => p.id === id))
     .filter((p): p is Property => Boolean(p))
 
   const rows: { label: string; render: (p: Property) => string }[] = [
@@ -54,7 +73,9 @@ export default function ComparePage() {
 
       <section className="section-block">
         <div className="container">
-          {selected.length === 0 ? (
+          {loading ? (
+            <p style={{ color: 'var(--muted)', padding: '32px 0' }}>Loading properties...</p>
+          ) : selected.length === 0 ? (
             <div className="empty-state">
               <div className="empty-state-icon">
                 <GitCompareArrows size={26} />

@@ -1,5 +1,4 @@
-
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Search,
   Mail,
@@ -14,8 +13,8 @@ import {
   User,
   Building2,
   CalendarDays,
+  Save,
 } from 'lucide-react'
-
 import {
   enquiryService,
   type AdminEnquiry,
@@ -37,14 +36,37 @@ function formatDate(value: string) {
 }
 
 export default function EnquiriesPageAdmin() {
-  const [enquiries, setEnquiries] = useState(() => enquiryService.getAll())
+  const [enquiries, setEnquiries] = useState<AdminEnquiry[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [selected, setSelected] = useState<AdminEnquiry | null>(null)
+  const [notesDraft, setNotesDraft] = useState('')
+  const [savingNotes, setSavingNotes] = useState(false)
+
+  const refresh = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      setEnquiries(await enquiryService.getAll())
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load enquiries.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    void refresh()
+  }, [])
+
+  useEffect(() => {
+    setNotesDraft(selected?.internalNotes || '')
+  }, [selected])
 
   const filtered = useMemo(() => {
     const query = search.toLowerCase().trim()
-
     return enquiries.filter((enquiry) => {
       const matchesSearch =
         !query ||
@@ -53,10 +75,7 @@ export default function EnquiriesPageAdmin() {
         enquiry.phone.toLowerCase().includes(query) ||
         enquiry.propertyTitle.toLowerCase().includes(query) ||
         enquiry.propertyReference.toLowerCase().includes(query)
-
-      const matchesStatus =
-        statusFilter === 'ALL' || enquiry.status === statusFilter
-
+      const matchesStatus = statusFilter === 'ALL' || enquiry.status === statusFilter
       return matchesSearch && matchesStatus
     })
   }, [enquiries, search, statusFilter])
@@ -88,28 +107,48 @@ export default function EnquiriesPageAdmin() {
     },
   ]
 
-  function changeStatus(id: string, status: EnquiryStatus) {
-    setEnquiries(enquiryService.updateStatus(id, status))
-
-    setSelected((current) =>
-      current?.id === id ? { ...current, status } : current
-    )
+  async function changeStatus(id: string, status: EnquiryStatus) {
+    try {
+      const updated = await enquiryService.update(id, { status })
+      setEnquiries((list) => list.map((e) => (e.id === id ? updated : e)))
+      setSelected((cur) => (cur?.id === id ? updated : cur))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update status.')
+    }
   }
 
-  function deleteEnquiry(id: string) {
-    if (!window.confirm('Delete this enquiry permanently?')) return
+  async function saveNotes() {
+    if (!selected) return
+    setSavingNotes(true)
+    try {
+      const updated = await enquiryService.update(selected.id, {
+        internalNotes: notesDraft,
+      })
+      setEnquiries((list) => list.map((e) => (e.id === selected.id ? updated : e)))
+      setSelected(updated)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to save notes.')
+    } finally {
+      setSavingNotes(false)
+    }
+  }
 
-    setEnquiries(enquiryService.delete(id))
-    setSelected(null)
+  async function deleteEnquiry(id: string) {
+    if (!window.confirm('Delete this enquiry permanently?')) return
+    try {
+      await enquiryService.delete(id)
+      setEnquiries((list) => list.filter((e) => e.id !== id))
+      setSelected(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to delete enquiry.')
+    }
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">
-            Enquiries
-          </h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Enquiries</h1>
           <p className="mt-1 text-sm text-gray-500">
             View and manage enquiries received from potential customers.
           </p>
@@ -119,10 +158,15 @@ export default function EnquiriesPageAdmin() {
         </div>
       </div>
 
+      {error && (
+        <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon
-
           return (
             <div
               key={stat.label}
@@ -134,9 +178,7 @@ export default function EnquiriesPageAdmin() {
                   <Icon size={18} />
                 </span>
               </div>
-              <p className="mt-3 text-2xl font-semibold text-gray-900">
-                {stat.value}
-              </p>
+              <p className="mt-3 text-2xl font-semibold text-gray-900">{stat.value}</p>
             </div>
           )
         })}
@@ -169,12 +211,14 @@ export default function EnquiriesPageAdmin() {
           </select>
         </div>
 
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="px-6 py-16 text-center text-sm text-gray-500">
+            Loading enquiries...
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <MessageSquare className="mx-auto text-gray-300" size={34} />
-            <p className="mt-3 font-medium text-gray-700">
-              No enquiries found
-            </p>
+            <p className="mt-3 font-medium text-gray-700">No enquiries found</p>
             <p className="mt-1 text-sm text-gray-500">
               Try changing your search or status filter.
             </p>
@@ -185,7 +229,7 @@ export default function EnquiriesPageAdmin() {
               <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
                 <tr>
                   <th className="px-5 py-3 font-medium">Customer</th>
-                  <th className="px-5 py-3 font-medium">Property</th>
+                  <th className="px-5 py-3 font-medium">Property / Topic</th>
                   <th className="px-5 py-3 font-medium">Received</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                   <th className="px-5 py-3 text-right font-medium">Actions</th>
@@ -195,19 +239,15 @@ export default function EnquiriesPageAdmin() {
                 {filtered.map((enquiry) => (
                   <tr key={enquiry.id} className="hover:bg-gray-50/70">
                     <td className="px-5 py-4">
-                      <p className="font-medium text-gray-900">
-                        {enquiry.name}
-                      </p>
+                      <p className="font-medium text-gray-900">{enquiry.name}</p>
                       <p className="mt-1 text-xs text-gray-500">
                         {enquiry.email || enquiry.phone}
                       </p>
                     </td>
                     <td className="px-5 py-4">
-                      <p className="text-sm text-gray-800">
-                        {enquiry.propertyTitle}
-                      </p>
+                      <p className="text-sm text-gray-800">{enquiry.propertyTitle}</p>
                       <p className="mt-1 text-xs text-gray-500">
-                        {enquiry.propertyReference}
+                        {enquiry.propertyReference} · {enquiry.source}
                       </p>
                     </td>
                     <td className="px-5 py-4 text-sm text-gray-600">
@@ -230,7 +270,7 @@ export default function EnquiriesPageAdmin() {
                           <Eye size={16} />
                         </button>
                         <button
-                          onClick={() => deleteEnquiry(enquiry.id)}
+                          onClick={() => void deleteEnquiry(enquiry.id)}
                           title="Delete enquiry"
                           className="rounded-lg border border-gray-200 p-2 text-red-600 hover:bg-red-50"
                         >
@@ -251,12 +291,8 @@ export default function EnquiriesPageAdmin() {
           <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-gray-100 p-5">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">
-                  Enquiry Details
-                </h2>
-                <p className="mt-1 text-xs text-gray-500">
-                  Reference: {selected.id}
-                </p>
+                <h2 className="text-lg font-semibold text-gray-900">Enquiry Details</h2>
+                <p className="mt-1 text-xs text-gray-500">ID: {selected.id}</p>
               </div>
               <button
                 onClick={() => setSelected(null)}
@@ -273,14 +309,17 @@ export default function EnquiriesPageAdmin() {
                 </p>
                 <div className="space-y-3">
                   <Detail icon={<User size={17} />} value={selected.name} />
-                  <Detail icon={<Mail size={17} />} value={selected.email || 'No email provided'} />
+                  <Detail
+                    icon={<Mail size={17} />}
+                    value={selected.email || 'No email provided'}
+                  />
                   <Detail icon={<Phone size={17} />} value={selected.phone} />
                 </div>
               </div>
 
               <div>
                 <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                  Property
+                  Property / Interest
                 </p>
                 <Detail
                   icon={<Building2 size={17} />}
@@ -314,7 +353,7 @@ export default function EnquiriesPageAdmin() {
                 <select
                   value={selected.status}
                   onChange={(e) =>
-                    changeStatus(selected.id, e.target.value as EnquiryStatus)
+                    void changeStatus(selected.id, e.target.value as EnquiryStatus)
                   }
                   className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-700"
                 >
@@ -322,6 +361,27 @@ export default function EnquiriesPageAdmin() {
                   <option value="CONTACTED">Contacted</option>
                   <option value="CLOSED">Closed</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700">
+                  Internal notes
+                </label>
+                <textarea
+                  rows={3}
+                  value={notesDraft}
+                  onChange={(e) => setNotesDraft(e.target.value)}
+                  placeholder="Add follow-up notes for this lead..."
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-700"
+                />
+                <button
+                  type="button"
+                  disabled={savingNotes}
+                  onClick={() => void saveNotes()}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                >
+                  <Save size={14} /> {savingNotes ? 'Saving...' : 'Save notes'}
+                </button>
               </div>
 
               <div className="flex flex-wrap gap-2 border-t border-gray-100 pt-4">

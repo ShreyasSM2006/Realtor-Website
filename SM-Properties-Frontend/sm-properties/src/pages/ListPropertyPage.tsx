@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { editorialImages } from '../data'
 import { useDocumentTitle } from '../hooks'
+import { publicService, TYPE_TO_ENUM } from '../services/publicService'
 import { FAQ, Reveal, SectionHead } from '../components/UI'
 import { PropertyImage } from '../components/PropertyImage'
 
@@ -21,6 +22,8 @@ export default function ListPropertyPage() {
 
   const [step, setStep] = useState(0)
   const [done, setDone] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [website, setWebsite] = useState('')
   const [error, setError] = useState('')
   const [form, setForm] = useState({
     intent: 'Sell',
@@ -72,7 +75,7 @@ export default function ListPropertyPage() {
     setStep(s => s + 1)
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (step < 2) {
       handleNext()
@@ -84,7 +87,46 @@ export default function ListPropertyPage() {
       return
     }
     setError('')
-    setDone(true)
+    setSubmitting(true)
+
+    try {
+      const propertyType = TYPE_TO_ENUM[form.type] || 'OTHER'
+      const category =
+        propertyType === 'OFFICE' || propertyType === 'SHOP' || propertyType === 'SHOWROOM'
+          ? 'COMMERCIAL'
+          : propertyType === 'PLOT'
+            ? 'LAND'
+            : 'RESIDENTIAL'
+      const bhkMatch = form.bhk.match(/(\d+)/)
+      const bedrooms = bhkMatch ? Number(bhkMatch[1]) : null
+
+      await publicService.submitOwnerSubmission({
+        ownerName: form.name.trim(),
+        email: form.email.trim() || undefined,
+        phone: form.phone.trim(),
+        propertyType,
+        propertyTitle: `${form.bhk !== 'Not applicable' ? `${form.bhk} ` : ''}${form.type} in ${form.location.trim()}`,
+        location: form.location.trim(),
+        category,
+        listingPurpose: form.intent === 'Rent' ? 'RENT' : 'SALE',
+        bedrooms,
+        area: form.area ? Number(form.area) : null,
+        expectedPrice: form.price ? Number(form.price) : null,
+        ownershipStatus: form.ownership,
+        timeline: form.timeline,
+        details: form.description.trim() || undefined,
+        website,
+      })
+      setDone(true)
+    } catch (submissionErr) {
+      setError(
+        submissionErr instanceof Error
+          ? submissionErr.message
+          : 'Unable to submit property details right now. Please try again.'
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const resetForm = () => {
@@ -210,12 +252,12 @@ export default function ListPropertyPage() {
             {done ? (
               <div className="success-state">
                 <CheckCircle2 size={46} strokeWidth={1.6} />
-                <span className="eyebrow">ENQUIRY VALIDATED (DEMO)</span>
+                <span className="eyebrow">SUBMISSION RECEIVED</span>
                 <h3>
                   Thank you, <em>{form.name.split(' ')[0]}.</em>
                 </h3>
                 <p>
-                  Your {form.intent.toLowerCase()} enquiry for a {form.type} in {form.location} ({form.area} sq.ft.) has passed frontend validation. No data has been sent to a server in this frontend-only showcase.
+                  Your {form.intent.toLowerCase()} submission for a {form.type} in {form.location} ({form.area} sq.ft.) has been saved for review. Our team will reach out before anything is listed publicly.
                 </p>
                 <div className="wizard-summary-box">
                   <div><span>Intent</span><strong>{form.intent}</strong></div>
@@ -228,7 +270,7 @@ export default function ListPropertyPage() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate>
+              <form onSubmit={(e) => void handleSubmit(e)} noValidate>
                 <div className="wizard-top">
                   <span>PROPERTY OWNER ENQUIRY</span>
                   <span>
@@ -436,10 +478,21 @@ export default function ListPropertyPage() {
                     </div>
 
                     <p className="form-disclaimer">
-                      Frontend-only demo: submitting validates inputs locally and does not send information to a server.
+                      Your submission is stored privately for review and is never published automatically.
                     </p>
                   </div>
                 )}
+
+                <input
+                  type="text"
+                  name="website"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{ display: 'none' }}
+                />
 
                 {error && <p className="form-error">{error}</p>}
 
@@ -464,8 +517,8 @@ export default function ListPropertyPage() {
                       Continue <ArrowRight size={16} />
                     </button>
                   ) : (
-                    <button type="submit" className="btn btn-dark">
-                      Submit enquiry <ArrowUpRight size={16} />
+                    <button type="submit" disabled={submitting} className="btn btn-dark">
+                      {submitting ? 'Submitting...' : 'Submit enquiry'} <ArrowUpRight size={16} />
                     </button>
                   )}
                 </div>

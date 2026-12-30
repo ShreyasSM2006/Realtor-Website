@@ -1,66 +1,114 @@
-
 import {
   createContext,
+  useCallback,
   useContext,
+  useEffect,
   useState,
-  type ReactNode
+  type ReactNode,
 } from 'react'
+import { useLocation } from 'react-router-dom'
+import { apiFetch, ApiError } from '../services/api'
 
-interface Admin {
+export interface AdminUser {
+  id: string
   email: string
   name: string
 }
 
 interface AdminAuthContextType {
-  admin: Admin | null
+  admin: AdminUser | null
   isAuthenticated: boolean
-  login: (email: string, password: string) => boolean
-  logout: () => void
+  loading: boolean
+  login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>
+  logout: () => Promise<void>
+  refreshSession: () => Promise<void>
+  updateProfile: (name: string, email: string) => Promise<AdminUser>
+  updatePassword: (currentPassword: string, newPassword: string) => Promise<void>
 }
 
-const AdminAuthContext = createContext<AdminAuthContextType | undefined>(
-  undefined
-)
-
-const MOCK_EMAIL = 'admin@smproperties.in'
-const MOCK_PASSWORD = 'Admin@123'
+const AdminAuthContext = createContext<AdminAuthContextType | undefined>(undefined)
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
-  const [admin, setAdmin] = useState<Admin | null>(() => {
-    const savedAdmin = sessionStorage.getItem('sm_admin')
-    return savedAdmin ? JSON.parse(savedAdmin) : null
-  })
+  const { pathname } = useLocation()
+  const isAdminRoute = pathname.startsWith('/admin')
+  const [admin, setAdmin] = useState<AdminUser | null>(null)
+  const [checkedOnce, setCheckedOnce] = useState(false)
+  const [loading, setLoading] = useState(isAdminRoute)
 
-  const login = (email: string, password: string) => {
-    if (
-      email.trim().toLowerCase() === MOCK_EMAIL &&
-      password === MOCK_PASSWORD
-    ) {
-      const adminData = {
-        email: MOCK_EMAIL,
-        name: 'Administrator'
-      }
-
-      sessionStorage.setItem('sm_admin', JSON.stringify(adminData))
-      setAdmin(adminData)
-      return true
+  const refreshSession = useCallback(async () => {
+    setLoading(true)
+    try {
+      const res = await apiFetch<{ success: boolean; admin: AdminUser }>('/api/auth/me')
+      setAdmin(res.admin)
+    } catch {
+      setAdmin(null)
+    } finally {
+      setCheckedOnce(true)
+      setLoading(false)
     }
+  }, [])
 
-    return false
-  }
+  useEffect(() => {
+    // Only verify admin cookie on /admin routes so public pages never trigger a 401
+    if (isAdminRoute && !checkedOnce) {
+      void refreshSession()
+    }
+  }, [isAdminRoute, checkedOnce, refreshSession])
 
-  const logout = () => {
-    sessionStorage.removeItem('sm_admin')
-    setAdmin(null)
-  }
+  const login = useCallback(async (email: string, password: string) => {
+    try {
+      const res = await apiFetch<{ success: boolean; admin: AdminUser }>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      })
+      setAdmin(res.admin)
+      return { ok: true }
+    } catch (err) {
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Unable to reach server. Please try again.'
+      return { ok: false, error: message }
+    }
+  }, [])
+
+  const logout = useCallback(async () => {
+    try {
+      await apiFetch('/api/auth/logout', { method: 'POST' })
+    } catch {
+      // clear client state regardless
+    } finally {
+      setAdmin(null)
+    }
+  }, [])
+
+  const updateProfile = useCallback(async (name: string, email: string) => {
+    const res = await apiFetch<{ success: boolean; admin: AdminUser }>('/api/auth/profile', {
+      method: 'PUT',
+      body: JSON.stringify({ name, email }),
+    })
+    setAdmin(res.admin)
+    return res.admin
+  }, [])
+
+  const updatePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    await apiFetch('/api/auth/password', {
+      method: 'PUT',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    })
+  }, [])
 
   return (
     <AdminAuthContext.Provider
       value={{
         admin,
-        isAuthenticated: !!admin,
+        isAuthenticated: Boolean(admin),
+        loading: isAdminRoute ? (!checkedOnce || loading) : loading,
         login,
-        logout
+        logout,
+        refreshSession,
+        updateProfile,
+        updatePassword,
       }}
     >
       {children}
@@ -70,12 +118,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
 export function useAdminAuth() {
   const context = useContext(AdminAuthContext)
-
   if (!context) {
-    throw new Error(
-      'useAdminAuth must be used inside AdminAuthProvider'
-    )
+    throw new Error('useAdminAuth must be used inside AdminAuthProvider')
   }
-
   return context
 }

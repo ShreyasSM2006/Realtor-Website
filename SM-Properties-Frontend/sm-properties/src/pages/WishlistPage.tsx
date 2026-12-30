@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Heart, Trash2 } from 'lucide-react'
-import { properties } from '../data'
+import type { Property } from '../types'
+import { publicService } from '../services/publicService'
 import { useStore } from '../context'
 import { useDocumentTitle } from '../hooks'
 import { PageHero, PropertyCard, SectionHead } from '../components/UI'
@@ -8,11 +10,28 @@ import { PageHero, PropertyCard, SectionHead } from '../components/UI'
 export default function WishlistPage() {
   useDocumentTitle('Saved Shortlist')
   const { wishlist, recent, clearWishlist } = useStore()
+  const [allProps, setAllProps] = useState<Property[]>([])
+  const [loading, setLoading] = useState(true)
 
-  const saved = properties.filter(p => wishlist.includes(p.id))
+  useEffect(() => {
+    let active = true
+    publicService
+      .getProperties({ limit: 50 })
+      .then((res) => {
+        if (active) setAllProps(res.items)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const saved = allProps.filter(p => wishlist.includes(p.id))
   const recentlyViewed = recent
     .filter(id => !wishlist.includes(id))
-    .map(id => properties.find(p => p.id === id))
+    .map(id => allProps.find(p => p.id === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p))
     .slice(0, 3)
 
@@ -31,7 +50,9 @@ export default function WishlistPage() {
 
       <section className="section-block">
         <div className="container">
-          {saved.length > 0 ? (
+          {loading ? (
+            <p style={{ color: 'var(--muted)', padding: '32px 0' }}>Loading saved properties...</p>
+          ) : saved.length > 0 ? (
             <>
               <div className="utility-toolbar">
                 <span className="eyebrow">

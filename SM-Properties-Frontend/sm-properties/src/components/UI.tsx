@@ -20,6 +20,7 @@ import {
 import { clientData } from '../config'
 import type { Property } from '../types'
 import { useStore } from '../context'
+import { publicService } from '../services/publicService'
 import { PropertyImage } from './PropertyImage'
 
 export function ScrollTop() {
@@ -583,47 +584,101 @@ export function EnquiryForm({
   onDone?: () => void
 }) {
   const [sent, setSent] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [date, setDate] = useState('')
+  const [visitTime, setVisitTime] = useState('')
   const [message, setMessage] = useState('')
+  const [website, setWebsite] = useState('')
   const [error, setError] = useState('')
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (name.trim().length < 2) {
       setError('Please enter your full name.')
       return
     }
-    if (!/^[0-9+\-\s]{10,16}$/.test(phone.trim())) {
-      setError('Please enter a valid 10–15 digit phone number.')
+    if (!/^[0-9+\-\s()]{7,20}$/.test(phone.trim())) {
+      setError('Please enter a valid phone number.')
+      return
+    }
+    if (mode === 'visit' && !date) {
+      setError('Please choose your preferred visit date.')
       return
     }
     setError('')
-    setSent(true)
+    setSubmitting(true)
+
+    try {
+      if (mode === 'visit') {
+        await publicService.submitSiteVisit({
+          customerName: name.trim(),
+          email: email.trim() || undefined,
+          phone: phone.trim(),
+          propertyId: property?.id,
+          propertyReference: property?.id,
+          propertyTitle: property?.title,
+          visitDate: date,
+          visitTime: visitTime || undefined,
+          message: message.trim() || undefined,
+          website,
+        })
+      } else {
+        await publicService.submitInquiry({
+          name: name.trim(),
+          email: email.trim() || undefined,
+          phone: phone.trim(),
+          propertyId: property?.id,
+          propertyReference: property?.id,
+          topic: property ? `Enquiry: ${property.title}` : 'General enquiry',
+          source: property ? 'PROPERTY_DETAIL' : 'MODAL',
+          message: message.trim() || undefined,
+          website,
+        })
+      }
+      setSent(true)
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to submit right now. Please try again.'
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   if (sent) {
     return (
       <div className="success-state">
         <CheckCircle2 size={44} strokeWidth={1.6} />
-        <span className="eyebrow">NOTED FOR DEMO</span>
+        <span className="eyebrow">
+          {mode === 'visit' ? 'REQUEST RECEIVED' : 'ENQUIRY SUBMITTED'}
+        </span>
         <h3>
           Thank you, <em>{name.split(' ')[0]}.</em>
         </h3>
         <p>
           {mode === 'visit'
-            ? 'Your site visit request has passed frontend validation.'
-            : 'Your enquiry has passed frontend validation.'}{' '}
-          No data has been sent to a server in this frontend-only showcase.
+            ? 'Your site visit request has been saved. Our team will contact you to confirm availability and timing.'
+            : 'Your enquiry has been saved and shared with SM Properties. We will follow up shortly.'}
         </p>
         {onDone ? (
           <button type="button" className="btn btn-dark" onClick={onDone}>
             Close window
           </button>
         ) : (
-          <button type="button" className="btn btn-outline-dark" onClick={() => setSent(false)}>
-            Send another message
+          <button
+            type="button"
+            className="btn btn-outline-dark"
+            onClick={() => {
+              setSent(false)
+              setMessage('')
+            }}
+          >
+            Send another request
           </button>
         )}
       </div>
@@ -631,7 +686,7 @@ export function EnquiryForm({
   }
 
   return (
-    <form className="form-stack" onSubmit={handleSubmit} noValidate>
+    <form className="form-stack" onSubmit={(e) => void handleSubmit(e)} noValidate>
       <span className="eyebrow">
         {mode === 'visit' ? 'SCHEDULE A WALKTHROUGH' : 'LET’S START A CONVERSATION'}
       </span>
@@ -647,6 +702,16 @@ export function EnquiryForm({
           {property.title} · {property.id} · {property.priceLabel}
         </p>
       )}
+      <input
+        type="text"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        style={{ display: 'none' }}
+      />
       <label className="form-field">
         <span>Full name *</span>
         <input
@@ -665,11 +730,36 @@ export function EnquiryForm({
           placeholder="+91 98765 43210"
         />
       </label>
+      <label className="form-field">
+        <span>Email address</span>
+        <input
+          type="email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          placeholder="you@example.com"
+        />
+      </label>
       {mode === 'visit' && (
-        <label className="form-field">
-          <span>Preferred date</span>
-          <input type="date" value={date} onChange={e => setDate(e.target.value)} />
-        </label>
+        <div className="form-two">
+          <label className="form-field">
+            <span>Preferred date *</span>
+            <input
+              type="date"
+              required
+              min={new Date().toISOString().slice(0, 10)}
+              value={date}
+              onChange={e => setDate(e.target.value)}
+            />
+          </label>
+          <label className="form-field">
+            <span>Preferred time</span>
+            <input
+              type="time"
+              value={visitTime}
+              onChange={e => setVisitTime(e.target.value)}
+            />
+          </label>
+        </div>
       )}
       <label className="form-field">
         <span>Message</span>
@@ -684,11 +774,18 @@ export function EnquiryForm({
         />
       </label>
       {error && <p className="form-error">{error}</p>}
-      <button type="submit" className="btn btn-dark full-btn">
-        {mode === 'visit' ? 'Request site visit' : 'Submit enquiry'} <ArrowUpRight size={16} />
+      <button type="submit" disabled={submitting} className="btn btn-dark full-btn">
+        {submitting
+          ? 'Submitting...'
+          : mode === 'visit'
+          ? 'Request site visit'
+          : 'Submit enquiry'}{' '}
+        <ArrowUpRight size={16} />
       </button>
       <p className="form-disclaimer">
-        Frontend demonstration only. Submitting a request does not confirm an appointment.
+        {mode === 'visit'
+          ? 'Submitting a request does not confirm an appointment; our team will reach out to coordinate.'
+          : 'Your details are kept private and used only to respond to your enquiry.'}
       </p>
     </form>
   )

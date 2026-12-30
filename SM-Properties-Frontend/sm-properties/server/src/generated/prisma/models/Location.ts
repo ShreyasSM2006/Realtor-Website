@@ -26,6 +26,7 @@ export type AggregateLocation = {
 
 export type LocationMinAggregateOutputType = {
   id: string | null
+  slug: string | null
   locality: string | null
   city: string | null
   state: string | null
@@ -38,6 +39,7 @@ export type LocationMinAggregateOutputType = {
 
 export type LocationMaxAggregateOutputType = {
   id: string | null
+  slug: string | null
   locality: string | null
   city: string | null
   state: string | null
@@ -50,6 +52,7 @@ export type LocationMaxAggregateOutputType = {
 
 export type LocationCountAggregateOutputType = {
   id: number
+  slug: number
   locality: number
   city: number
   state: number
@@ -64,6 +67,7 @@ export type LocationCountAggregateOutputType = {
 
 export type LocationMinAggregateInputType = {
   id?: true
+  slug?: true
   locality?: true
   city?: true
   state?: true
@@ -76,6 +80,7 @@ export type LocationMinAggregateInputType = {
 
 export type LocationMaxAggregateInputType = {
   id?: true
+  slug?: true
   locality?: true
   city?: true
   state?: true
@@ -88,6 +93,7 @@ export type LocationMaxAggregateInputType = {
 
 export type LocationCountAggregateInputType = {
   id?: true
+  slug?: true
   locality?: true
   city?: true
   state?: true
@@ -173,6 +179,7 @@ export type LocationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type LocationGroupByOutputType = {
   id: string
+  slug: string | null
   locality: string
   city: string
   state: string
@@ -206,6 +213,7 @@ export type LocationWhereInput = {
   OR?: Prisma.LocationWhereInput[]
   NOT?: Prisma.LocationWhereInput | Prisma.LocationWhereInput[]
   id?: Prisma.StringFilter<"Location"> | string
+  slug?: Prisma.StringNullableFilter<"Location"> | string | null
   locality?: Prisma.StringFilter<"Location"> | string
   city?: Prisma.StringFilter<"Location"> | string
   state?: Prisma.StringFilter<"Location"> | string
@@ -219,6 +227,7 @@ export type LocationWhereInput = {
 
 export type LocationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  slug?: Prisma.SortOrderInput | Prisma.SortOrder
   locality?: Prisma.SortOrder
   city?: Prisma.SortOrder
   state?: Prisma.SortOrder
@@ -232,6 +241,7 @@ export type LocationOrderByWithRelationInput = {
 
 export type LocationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  slug?: string
   AND?: Prisma.LocationWhereInput | Prisma.LocationWhereInput[]
   OR?: Prisma.LocationWhereInput[]
   NOT?: Prisma.LocationWhereInput | Prisma.LocationWhereInput[]
@@ -244,10 +254,11 @@ export type LocationWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Location"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Location"> | Date | string
   properties?: Prisma.PropertyListRelationFilter
-}, "id">
+}, "id" | "slug">
 
 export type LocationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  slug?: Prisma.SortOrderInput | Prisma.SortOrder
   locality?: Prisma.SortOrder
   city?: Prisma.SortOrder
   state?: Prisma.SortOrder
@@ -266,6 +277,7 @@ export type LocationScalarWhereWithAggregatesInput = {
   OR?: Prisma.LocationScalarWhereWithAggregatesInput[]
   NOT?: Prisma.LocationScalarWhereWithAggregatesInput | Prisma.LocationScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Location"> | string
+  slug?: Prisma.StringNullableWithAggregatesFilter<"Location"> | string | null
   locality?: Prisma.StringWithAggregatesFilter<"Location"> | string
   city?: Prisma.StringWithAggregatesFilter<"Location"> | string
   state?: Prisma.StringWithAggregatesFilter<"Location"> | string
@@ -278,6 +290,7 @@ export type LocationScalarWhereWithAggregatesInput = {
 
 export type LocationCreateInput = {
   id?: string
+  slug?: string | null
   locality: string
   city: string
   state: string
@@ -291,6 +304,7 @@ export type LocationCreateInput = {
 
 export type LocationUncheckedCreateInput = {
   id?: string
+  slug?: string | null
   locality: string
   city: string
   state: string
@@ -304,6 +318,7 @@ export type LocationUncheckedCreateInput = {
 
 export type LocationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locality?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
@@ -317,6 +332,7 @@ export type LocationUpdateInput = {
 
 export type LocationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locality?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
@@ -330,6 +346,7 @@ export type LocationUncheckedUpdateInput = {
 
 export type LocationCreateManyInput = {
   id?: string
+  slug?: string | null
   locality: string
   city: string
   state: string
@@ -342,6 +359,7 @@ export type LocationCreateManyInput = {
 
 export type LocationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locality?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
@@ -354,6 +372,7 @@ export type LocationUpdateManyMutationInput = {
 
 export type LocationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locality?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
@@ -366,6 +385,7 @@ export type LocationUncheckedUpdateManyInput = {
 
 export type LocationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   locality?: Prisma.SortOrder
   city?: Prisma.SortOrder
   state?: Prisma.SortOrder
@@ -378,6 +398,7 @@ export type LocationCountOrderByAggregateInput = {
 
 export type LocationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   locality?: Prisma.SortOrder
   city?: Prisma.SortOrder
   state?: Prisma.SortOrder
@@ -390,6 +411,7 @@ export type LocationMaxOrderByAggregateInput = {
 
 export type LocationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   locality?: Prisma.SortOrder
   city?: Prisma.SortOrder
   state?: Prisma.SortOrder
@@ -433,6 +455,7 @@ export type LocationUpdateOneRequiredWithoutPropertiesNestedInput = {
 
 export type LocationCreateWithoutPropertiesInput = {
   id?: string
+  slug?: string | null
   locality: string
   city: string
   state: string
@@ -445,6 +468,7 @@ export type LocationCreateWithoutPropertiesInput = {
 
 export type LocationUncheckedCreateWithoutPropertiesInput = {
   id?: string
+  slug?: string | null
   locality: string
   city: string
   state: string
@@ -473,6 +497,7 @@ export type LocationUpdateToOneWithWhereWithoutPropertiesInput = {
 
 export type LocationUpdateWithoutPropertiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locality?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
@@ -485,6 +510,7 @@ export type LocationUpdateWithoutPropertiesInput = {
 
 export type LocationUncheckedUpdateWithoutPropertiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locality?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
@@ -528,6 +554,7 @@ export type LocationCountOutputTypeCountPropertiesArgs<ExtArgs extends runtime.T
 
 export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  slug?: boolean
   locality?: boolean
   city?: boolean
   state?: boolean
@@ -542,6 +569,7 @@ export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 
 export type LocationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  slug?: boolean
   locality?: boolean
   city?: boolean
   state?: boolean
@@ -554,6 +582,7 @@ export type LocationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type LocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  slug?: boolean
   locality?: boolean
   city?: boolean
   state?: boolean
@@ -566,6 +595,7 @@ export type LocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type LocationSelectScalar = {
   id?: boolean
+  slug?: boolean
   locality?: boolean
   city?: boolean
   state?: boolean
@@ -576,7 +606,7 @@ export type LocationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "locality" | "city" | "state" | "country" | "description" | "connectivity" | "createdAt" | "updatedAt", ExtArgs["result"]["location"]>
+export type LocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "locality" | "city" | "state" | "country" | "description" | "connectivity" | "createdAt" | "updatedAt", ExtArgs["result"]["location"]>
 export type LocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   properties?: boolean | Prisma.Location$propertiesArgs<ExtArgs>
   _count?: boolean | Prisma.LocationCountOutputTypeDefaultArgs<ExtArgs>
@@ -591,6 +621,7 @@ export type $LocationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    slug: string | null
     locality: string
     city: string
     state: string
@@ -1024,6 +1055,7 @@ export interface Prisma__LocationClient<T, Null = never, ExtArgs extends runtime
  */
 export interface LocationFieldRefs {
   readonly id: Prisma.FieldRef<"Location", 'String'>
+  readonly slug: Prisma.FieldRef<"Location", 'String'>
   readonly locality: Prisma.FieldRef<"Location", 'String'>
   readonly city: Prisma.FieldRef<"Location", 'String'>
   readonly state: Prisma.FieldRef<"Location", 'String'>

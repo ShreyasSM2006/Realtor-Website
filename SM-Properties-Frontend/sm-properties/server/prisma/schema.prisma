@@ -67,27 +67,36 @@ enum SubmissionStatus {
   REJECTED
 }
 
+enum SiteVisitStatus {
+  REQUESTED
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
 // ======================================================
 // LOCATION
 // ======================================================
 
 model Location {
-  id           String   @id @default(uuid())
+  id           String     @id @default(uuid())
 
+  slug         String?    @unique
   locality     String
   city         String
   state        String
-  country      String   @default("India")
+  country      String     @default("India")
 
-  description  String?  @db.Text
-  connectivity String?  @db.Text
+  description  String?    @db.Text
+  connectivity String?    @db.Text
 
   properties   Property[]
 
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
   @@index([city, state])
+  @@index([slug])
 }
 
 // ======================================================
@@ -95,28 +104,29 @@ model Location {
 // ======================================================
 
 model Property {
-  id              String           @id @default(uuid())
+  id              String            @id @default(uuid())
 
-  referenceId     String           @unique
-  slug            String           @unique
+  referenceId     String            @unique
+  slug            String            @unique
 
   title           String
-  description     String           @db.Text
+  description     String            @db.Text
+  highlights      String[]          @default([])
 
   category        PropertyCategory
   propertyType    PropertyType
-  listingPurpose  ListingPurpose   @default(SALE)
+  listingPurpose  ListingPurpose    @default(SALE)
 
   availability    Availability
   furnishing      Furnishing?
 
-  price           Decimal?         @db.Decimal(14, 2)
-  currency        String           @default("INR")
+  price           Decimal?          @db.Decimal(14, 2)
+  currency        String            @default("INR")
 
   bedrooms        Int?
   bathrooms       Int?
-  area            Decimal?         @db.Decimal(10, 2)
-  areaUnit        String           @default("SQ_FT")
+  area            Decimal?          @db.Decimal(10, 2)
+  areaUnit        String            @default("SQ_FT")
 
   floorNumber     Int?
   totalFloors     Int?
@@ -126,27 +136,33 @@ model Property {
   parkingType     String?
 
   address         String?
+  status          PropertyStatus    @default(DRAFT)
+  isFeatured      Boolean           @default(false)
 
-  status          PropertyStatus   @default(DRAFT)
-  isFeatured      Boolean          @default(false)
+  publishedAt     DateTime?
+  archivedAt      DateTime?
 
   locationId      String
-  location        Location         @relation(fields: [locationId], references: [id])
+  location        Location          @relation(fields: [locationId], references: [id])
 
   images          PropertyImage[]
   amenities       PropertyAmenity[]
   inquiries       Inquiry[]
+  siteVisits      SiteVisit[]
 
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
 
   @@index([category])
   @@index([propertyType])
   @@index([listingPurpose])
   @@index([availability])
   @@index([status])
+  @@index([isFeatured])
   @@index([locationId])
   @@index([price])
+  @@index([bedrooms])
+  @@index([createdAt])
 }
 
 // ======================================================
@@ -159,6 +175,7 @@ model PropertyImage {
   storageKey   String   @unique
   imageUrl     String?
   altText      String?
+  provider     String   @default("URL")
 
   isPrimary    Boolean  @default(false)
   displayOrder Int      @default(0)
@@ -176,14 +193,14 @@ model PropertyImage {
 // ======================================================
 
 model Amenity {
-  id          String   @id @default(uuid())
+  id          String            @id @default(uuid())
 
-  name        String   @unique
+  name        String            @unique
   icon        String?
 
   properties  PropertyAmenity[]
 
-  createdAt   DateTime @default(now())
+  createdAt   DateTime          @default(now())
 }
 
 // ======================================================
@@ -205,23 +222,59 @@ model PropertyAmenity {
 // ======================================================
 
 model Inquiry {
-  id          String        @id @default(uuid())
+  id            String        @id @default(uuid())
 
-  name        String
-  email       String?
-  phone       String
-  message     String?       @db.Text
+  name          String
+  email         String?
+  phone         String
+  topic         String?
+  source        String        @default("WEBSITE")
+  message       String?       @db.Text
+  internalNotes String?       @db.Text
 
-  status      InquiryStatus @default(NEW)
+  status        InquiryStatus @default(NEW)
 
-  propertyId  String?
-  property    Property?     @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  propertyId    String?
+  property      Property?     @relation(fields: [propertyId], references: [id], onDelete: SetNull)
 
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
   @@index([status])
   @@index([propertyId])
+  @@index([createdAt])
+}
+
+// ======================================================
+// SITE VISITS & APPOINTMENTS
+// ======================================================
+
+model SiteVisit {
+  id                String          @id @default(uuid())
+
+  customerName      String
+  email             String?
+  phone             String
+
+  propertyId        String?
+  property          Property?       @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  propertyTitle     String?
+  propertyReference String?
+
+  visitDate         DateTime
+  visitTime         String?
+  message           String?         @db.Text
+  notes             String?         @db.Text
+
+  status            SiteVisitStatus @default(REQUESTED)
+
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([status])
+  @@index([propertyId])
+  @@index([visitDate])
+  @@index([createdAt])
 }
 
 // ======================================================
@@ -229,33 +282,65 @@ model Inquiry {
 // ======================================================
 
 model OwnerSubmission {
-  id              String           @id @default(uuid())
+  id                  String           @id @default(uuid())
 
-  ownerName       String
-  email           String?
-  phone           String
+  ownerName           String
+  email               String?
+  phone               String
 
-  propertyType    PropertyType
-  propertyTitle   String?
-  location        String
+  propertyType        PropertyType
+  propertyTitle       String?
+  location            String
 
-  category        PropertyCategory
-  listingPurpose  ListingPurpose   @default(SALE)
+  category            PropertyCategory
+  listingPurpose      ListingPurpose   @default(SALE)
+  furnishing          Furnishing?
 
-  bedrooms        Int?
-  area            Decimal?         @db.Decimal(10, 2)
-  expectedPrice   Decimal?          @db.Decimal(14, 2)
+  bedrooms            Int?
+  area                Decimal?         @db.Decimal(10, 2)
+  expectedPrice       Decimal?         @db.Decimal(14, 2)
 
-  details         String?          @db.Text
+  ownershipStatus     String?
+  timeline            String?
+  details             String?          @db.Text
+  internalNotes       String?          @db.Text
 
-  status          SubmissionStatus @default(PENDING)
+  convertedPropertyId String?
 
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  status              SubmissionStatus @default(PENDING)
+
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
 
   @@index([status])
+  @@index([createdAt])
 }
 
+// ======================================================
+// SITE SETTINGS (SINGLETON)
+// ======================================================
+
+model SiteSettings {
+  id                     String   @id @default("default")
+
+  businessName           String   @default("SM Properties")
+  representativeName     String   @default("Shreyas Mahajan")
+  businessEmail          String   @default("hello@smproperties.in")
+  businessPhone          String   @default("+91 90000 00000")
+  whatsappNumber         String   @default("919000000000")
+  businessAddress        String   @default("Thane West, Maharashtra, India")
+  businessHours          String   @default("Mon – Sun · By appointment")
+
+  notifyEnquiries        Boolean  @default(true)
+  notifySiteVisits       Boolean  @default(true)
+  notifyOwnerSubmissions Boolean  @default(true)
+
+  showFeaturedProperties Boolean  @default(true)
+  showTestimonials       Boolean  @default(true)
+  maintenanceMode        Boolean  @default(false)
+
+  updatedAt              DateTime @updatedAt
+}
 
 // ======================================================
 // ADMIN AUTHENTICATION

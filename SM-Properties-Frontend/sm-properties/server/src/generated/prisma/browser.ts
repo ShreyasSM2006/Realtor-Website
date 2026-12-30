@@ -48,10 +48,20 @@ export type PropertyAmenity = Prisma.PropertyAmenityModel
  */
 export type Inquiry = Prisma.InquiryModel
 /**
+ * Model SiteVisit
+ * 
+ */
+export type SiteVisit = Prisma.SiteVisitModel
+/**
  * Model OwnerSubmission
  * 
  */
 export type OwnerSubmission = Prisma.OwnerSubmissionModel
+/**
+ * Model SiteSettings
+ * 
+ */
+export type SiteSettings = Prisma.SiteSettingsModel
 /**
  * Model Admin
  * 

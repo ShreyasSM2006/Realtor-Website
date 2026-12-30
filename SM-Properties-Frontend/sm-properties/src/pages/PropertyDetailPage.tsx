@@ -19,43 +19,77 @@ import {
   X
 } from 'lucide-react'
 import { clientData } from '../config'
-import { properties } from '../data'
+import type { Property } from '../types'
 import { useStore } from '../context'
 import { useDocumentTitle } from '../hooks'
+import { publicService } from '../services/publicService'
 import { EnquiryForm, PropertyCard, SectionHead } from '../components/UI'
 import { PropertyImage } from '../components/PropertyImage'
 import NotFoundPage from './NotFoundPage'
 
 export default function PropertyDetailPage() {
   const { slug } = useParams()
-  const p = properties.find(x => x.slug === slug)
   const { hasWishlist, toggleWishlist, hasCompare, toggleCompare, trackRecent } = useStore()
+  const [p, setP] = useState<Property | null>(null)
+  const [similar, setSimilar] = useState<Property[]>([])
+  const [loading, setLoading] = useState(true)
+  const [notFound, setNotFound] = useState(false)
   const [imgIdx, setImgIdx] = useState(0)
   const [lightbox, setLightbox] = useState(false)
   const [formMode, setFormMode] = useState<'enquiry' | 'visit'>('enquiry')
 
-  useDocumentTitle(p ? p.title : 'Property Not Found')
+  useDocumentTitle(p ? p.title : notFound ? 'Property Not Found' : 'Property Details')
 
   useEffect(() => {
+    if (!slug) {
+      setNotFound(true)
+      setLoading(false)
+      return
+    }
+    let active = true
+    setLoading(true)
+    setNotFound(false)
     setImgIdx(0)
-    if (p) trackRecent(p.id)
-  }, [p, trackRecent])
 
-  if (!p) return <NotFoundPage />
+    Promise.all([
+      publicService.getPropertyBySlug(slug),
+      publicService.getRelatedProperties(slug).catch(() => []),
+    ])
+      .then(([detail, rel]) => {
+        if (!active) return
+        setP(detail.item)
+        setSimilar(rel)
+        trackRecent(detail.item.id)
+      })
+      .catch(() => {
+        if (!active) return
+        setP(null)
+        setNotFound(true)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [slug, trackRecent])
+
+  if (loading) {
+    return (
+      <main className="page-main">
+        <div className="container" style={{ padding: '64px 0', color: 'var(--muted)' }}>
+          Loading property details...
+        </div>
+      </main>
+    )
+  }
+
+  if (notFound || !p) return <NotFoundPage />
 
   const gallery = p.images.length ? p.images : [p.image]
   const saved = hasWishlist(p.id)
   const comparing = hasCompare(p.id)
-
-  // Always pick 3 meaningful similar properties
-  const sameLocality = properties.filter(x => x.id !== p.id && x.locality === p.locality)
-  const sameCategory = properties.filter(
-    x => x.id !== p.id && x.locality !== p.locality && x.category === p.category
-  )
-  const others = properties.filter(
-    x => x.id !== p.id && x.locality !== p.locality && x.category !== p.category
-  )
-  const similar = [...sameLocality, ...sameCategory, ...others].slice(0, 3)
 
   const prevImg = () => setImgIdx(i => (i - 1 + gallery.length) % gallery.length)
   const nextImg = () => setImgIdx(i => (i + 1) % gallery.length)

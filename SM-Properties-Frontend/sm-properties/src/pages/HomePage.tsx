@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
@@ -12,8 +12,10 @@ import {
   ShieldCheck
 } from 'lucide-react'
 import { clientData } from '../config'
-import { editorialImages, filterLocations, properties, services, testimonials } from '../data'
+import { editorialImages, filterLocations, services, testimonials } from '../data'
+import type { Property } from '../types'
 import { useDocumentTitle } from '../hooks'
+import { publicService, type ApiLocation, type PublicSiteSettings } from '../services/publicService'
 import { CTASection, PropertyCard, Reveal, SectionHead } from '../components/UI'
 import { PropertyImage } from '../components/PropertyImage'
 
@@ -25,6 +27,34 @@ export default function HomePage() {
   const [heroLocation, setHeroLocation] = useState('')
   const [heroQuery, setHeroQuery] = useState('')
   const [featuredTab, setFeaturedTab] = useState<'ALL' | 'BUY' | 'RENT'>('ALL')
+  const [liveProperties, setLiveProperties] = useState<Property[]>([])
+  const [liveLocations, setLiveLocations] = useState<ApiLocation[]>([])
+  const [siteSettings, setSiteSettings] = useState<PublicSiteSettings | null>(null)
+  const [loadingListings, setLoadingListings] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      publicService.getProperties({ limit: 12 }),
+      publicService.getLocations(),
+      publicService.getPublicSettings().catch(() => null),
+    ])
+      .then(([propsRes, locsRes, settingsRes]) => {
+        if (!active) return
+        setLiveProperties(propsRes.items)
+        setLiveLocations(locsRes)
+        if (settingsRes) setSiteSettings(settingsRes)
+      })
+      .catch((err) => {
+        console.error('Failed to load homepage data:', err)
+      })
+      .finally(() => {
+        if (active) setLoadingListings(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -36,9 +66,12 @@ export default function HomePage() {
     navigate(qs ? `/properties?${qs}` : '/properties')
   }
 
-  const featuredList = properties
+  const featuredList = liveProperties
     .filter(p => (featuredTab === 'ALL' ? true : p.listingType === featuredTab))
     .slice(0, 6)
+
+  const showFeatured = siteSettings ? siteSettings.showFeaturedProperties : true
+  const showTestimonials = siteSettings ? siteSettings.showTestimonials : true
 
   const categories = [
     {
@@ -78,13 +111,35 @@ export default function HomePage() {
     { icon: ShieldCheck, title: 'Transparent Process', copy: 'Clear next steps with no sales pressure' }
   ]
 
-  const locationCounts = clientData.locations.map(loc => ({
-    ...loc,
-    count: properties.filter(p => p.locality === loc.slug).length
-  }))
+  const locationCounts =
+    liveLocations.length > 0
+      ? liveLocations.map((loc) => ({
+          slug: loc.slug,
+          label: loc.locality,
+          note: loc.description || `${loc.city}, ${loc.state}`,
+          count: loc.propertyCount ?? 0,
+        }))
+      : clientData.locations.map((loc) => ({
+          ...loc,
+          count: liveProperties.filter((p) => p.locality === loc.slug).length,
+        }))
 
   return (
     <main className="home-page">
+      {siteSettings?.maintenanceMode && (
+        <div
+          style={{
+            background: '#24231f',
+            color: '#f4f0e8',
+            textAlign: 'center',
+            padding: '10px 16px',
+            fontSize: '13px',
+            marginTop: '78px',
+          }}
+        >
+          Scheduled maintenance is in progress. Direct enquiries and WhatsApp remain available.
+        </div>
+      )}
       {/* 1. Editorial Hero + Integrated Quick Search */}
       <section className="hero" id="top">
         <motion.div
@@ -243,6 +298,7 @@ export default function HomePage() {
       </section>
 
       {/* 4. Featured Properties */}
+      {showFeatured && (
       <section className="section-block section-ivory-alt">
         <div className="container">
           <div className="section-header-row">
@@ -271,16 +327,26 @@ export default function HomePage() {
                 ))}
               </div>
               <Link className="under-link desktop-inline" to="/properties">
-                View all ({properties.length}) <ArrowUpRight size={15} />
+                View all ({liveProperties.length}) <ArrowUpRight size={15} />
               </Link>
             </div>
           </div>
 
-          <div className="property-grid grid-3">
-            {featuredList.map(p => (
-              <PropertyCard key={p.id} property={p} />
-            ))}
-          </div>
+          {loadingListings ? (
+            <p style={{ padding: '32px 0', color: 'var(--muted)' }}>
+              Loading featured listings...
+            </p>
+          ) : featuredList.length > 0 ? (
+            <div className="property-grid grid-3">
+              {featuredList.map(p => (
+                <PropertyCard key={p.id} property={p} />
+              ))}
+            </div>
+          ) : (
+            <p style={{ padding: '32px 0', color: 'var(--muted)' }}>
+              No published listings match this filter yet.
+            </p>
+          )}
 
           <div className="section-footer-cta">
             <Link className="btn btn-outline-dark" to="/properties">
@@ -289,6 +355,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 5. Property Categories Mosaic */}
       <section className="section-block">
@@ -496,6 +563,7 @@ export default function HomePage() {
       </section>
 
       {/* 10. Testimonials */}
+      {showTestimonials && (
       <section className="section-block">
         <div className="container">
           <SectionHead
@@ -522,6 +590,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 11. Property Owners Banner */}
       <section className="owner-split-banner">

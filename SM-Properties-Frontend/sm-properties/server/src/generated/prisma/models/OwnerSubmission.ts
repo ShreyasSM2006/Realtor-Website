@@ -48,10 +48,15 @@ export type OwnerSubmissionMinAggregateOutputType = {
   location: string | null
   category: $Enums.PropertyCategory | null
   listingPurpose: $Enums.ListingPurpose | null
+  furnishing: $Enums.Furnishing | null
   bedrooms: number | null
   area: runtime.Decimal | null
   expectedPrice: runtime.Decimal | null
+  ownershipStatus: string | null
+  timeline: string | null
   details: string | null
+  internalNotes: string | null
+  convertedPropertyId: string | null
   status: $Enums.SubmissionStatus | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -67,10 +72,15 @@ export type OwnerSubmissionMaxAggregateOutputType = {
   location: string | null
   category: $Enums.PropertyCategory | null
   listingPurpose: $Enums.ListingPurpose | null
+  furnishing: $Enums.Furnishing | null
   bedrooms: number | null
   area: runtime.Decimal | null
   expectedPrice: runtime.Decimal | null
+  ownershipStatus: string | null
+  timeline: string | null
   details: string | null
+  internalNotes: string | null
+  convertedPropertyId: string | null
   status: $Enums.SubmissionStatus | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -86,10 +96,15 @@ export type OwnerSubmissionCountAggregateOutputType = {
   location: number
   category: number
   listingPurpose: number
+  furnishing: number
   bedrooms: number
   area: number
   expectedPrice: number
+  ownershipStatus: number
+  timeline: number
   details: number
+  internalNotes: number
+  convertedPropertyId: number
   status: number
   createdAt: number
   updatedAt: number
@@ -119,10 +134,15 @@ export type OwnerSubmissionMinAggregateInputType = {
   location?: true
   category?: true
   listingPurpose?: true
+  furnishing?: true
   bedrooms?: true
   area?: true
   expectedPrice?: true
+  ownershipStatus?: true
+  timeline?: true
   details?: true
+  internalNotes?: true
+  convertedPropertyId?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -138,10 +158,15 @@ export type OwnerSubmissionMaxAggregateInputType = {
   location?: true
   category?: true
   listingPurpose?: true
+  furnishing?: true
   bedrooms?: true
   area?: true
   expectedPrice?: true
+  ownershipStatus?: true
+  timeline?: true
   details?: true
+  internalNotes?: true
+  convertedPropertyId?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -157,10 +182,15 @@ export type OwnerSubmissionCountAggregateInputType = {
   location?: true
   category?: true
   listingPurpose?: true
+  furnishing?: true
   bedrooms?: true
   area?: true
   expectedPrice?: true
+  ownershipStatus?: true
+  timeline?: true
   details?: true
+  internalNotes?: true
+  convertedPropertyId?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -263,10 +293,15 @@ export type OwnerSubmissionGroupByOutputType = {
   location: string
   category: $Enums.PropertyCategory
   listingPurpose: $Enums.ListingPurpose
+  furnishing: $Enums.Furnishing | null
   bedrooms: number | null
   area: runtime.Decimal | null
   expectedPrice: runtime.Decimal | null
+  ownershipStatus: string | null
+  timeline: string | null
   details: string | null
+  internalNotes: string | null
+  convertedPropertyId: string | null
   status: $Enums.SubmissionStatus
   createdAt: Date
   updatedAt: Date
@@ -305,10 +340,15 @@ export type OwnerSubmissionWhereInput = {
   location?: Prisma.StringFilter<"OwnerSubmission"> | string
   category?: Prisma.EnumPropertyCategoryFilter<"OwnerSubmission"> | $Enums.PropertyCategory
   listingPurpose?: Prisma.EnumListingPurposeFilter<"OwnerSubmission"> | $Enums.ListingPurpose
+  furnishing?: Prisma.EnumFurnishingNullableFilter<"OwnerSubmission"> | $Enums.Furnishing | null
   bedrooms?: Prisma.IntNullableFilter<"OwnerSubmission"> | number | null
   area?: Prisma.DecimalNullableFilter<"OwnerSubmission"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expectedPrice?: Prisma.DecimalNullableFilter<"OwnerSubmission"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ownershipStatus?: Prisma.StringNullableFilter<"OwnerSubmission"> | string | null
+  timeline?: Prisma.StringNullableFilter<"OwnerSubmission"> | string | null
   details?: Prisma.StringNullableFilter<"OwnerSubmission"> | string | null
+  internalNotes?: Prisma.StringNullableFilter<"OwnerSubmission"> | string | null
+  convertedPropertyId?: Prisma.StringNullableFilter<"OwnerSubmission"> | string | null
   status?: Prisma.EnumSubmissionStatusFilter<"OwnerSubmission"> | $Enums.SubmissionStatus
   createdAt?: Prisma.DateTimeFilter<"OwnerSubmission"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OwnerSubmission"> | Date | string
@@ -324,10 +364,15 @@ export type OwnerSubmissionOrderByWithRelationInput = {
   location?: Prisma.SortOrder
   category?: Prisma.SortOrder
   listingPurpose?: Prisma.SortOrder
+  furnishing?: Prisma.SortOrderInput | Prisma.SortOrder
   bedrooms?: Prisma.SortOrderInput | Prisma.SortOrder
   area?: Prisma.SortOrderInput | Prisma.SortOrder
   expectedPrice?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownershipStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  timeline?: Prisma.SortOrderInput | Prisma.SortOrder
   details?: Prisma.SortOrderInput | Prisma.SortOrder
+  internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  convertedPropertyId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -346,10 +391,15 @@ export type OwnerSubmissionWhereUniqueInput = Prisma.AtLeast<{
   location?: Prisma.StringFilter<"OwnerSubmission"> | string
   category?: Prisma.EnumPropertyCategoryFilter<"OwnerSubmission"> | $Enums.PropertyCategory
   listingPurpose?: Prisma.EnumListingPurposeFilter<"OwnerSubmission"> | $Enums.ListingPurpose
+  furnishing?: Prisma.EnumFurnishingNullableFilter<"OwnerSubmission"> | $Enums.Furnishing | null
   bedrooms?: Prisma.IntNullableFilter<"OwnerSubmission"> | number | null
   area?: Prisma.DecimalNullableFilter<"OwnerSubmission"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expectedPrice?: Prisma.DecimalNullableFilter<"OwnerSubmission"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ownershipStatus?: Prisma.StringNullableFilter<"OwnerSubmission"> | string | null
+  timeline?: Prisma.StringNullableFilter<"OwnerSubmission"> | string | null
   details?: Prisma.StringNullableFilter<"OwnerSubmission"> | string | null
+  internalNotes?: Prisma.StringNullableFilter<"OwnerSubmission"> | string | null
+  convertedPropertyId?: Prisma.StringNullableFilter<"OwnerSubmission"> | string | null
   status?: Prisma.EnumSubmissionStatusFilter<"OwnerSubmission"> | $Enums.SubmissionStatus
   createdAt?: Prisma.DateTimeFilter<"OwnerSubmission"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OwnerSubmission"> | Date | string
@@ -365,10 +415,15 @@ export type OwnerSubmissionOrderByWithAggregationInput = {
   location?: Prisma.SortOrder
   category?: Prisma.SortOrder
   listingPurpose?: Prisma.SortOrder
+  furnishing?: Prisma.SortOrderInput | Prisma.SortOrder
   bedrooms?: Prisma.SortOrderInput | Prisma.SortOrder
   area?: Prisma.SortOrderInput | Prisma.SortOrder
   expectedPrice?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownershipStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  timeline?: Prisma.SortOrderInput | Prisma.SortOrder
   details?: Prisma.SortOrderInput | Prisma.SortOrder
+  internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  convertedPropertyId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -392,10 +447,15 @@ export type OwnerSubmissionScalarWhereWithAggregatesInput = {
   location?: Prisma.StringWithAggregatesFilter<"OwnerSubmission"> | string
   category?: Prisma.EnumPropertyCategoryWithAggregatesFilter<"OwnerSubmission"> | $Enums.PropertyCategory
   listingPurpose?: Prisma.EnumListingPurposeWithAggregatesFilter<"OwnerSubmission"> | $Enums.ListingPurpose
+  furnishing?: Prisma.EnumFurnishingNullableWithAggregatesFilter<"OwnerSubmission"> | $Enums.Furnishing | null
   bedrooms?: Prisma.IntNullableWithAggregatesFilter<"OwnerSubmission"> | number | null
   area?: Prisma.DecimalNullableWithAggregatesFilter<"OwnerSubmission"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expectedPrice?: Prisma.DecimalNullableWithAggregatesFilter<"OwnerSubmission"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ownershipStatus?: Prisma.StringNullableWithAggregatesFilter<"OwnerSubmission"> | string | null
+  timeline?: Prisma.StringNullableWithAggregatesFilter<"OwnerSubmission"> | string | null
   details?: Prisma.StringNullableWithAggregatesFilter<"OwnerSubmission"> | string | null
+  internalNotes?: Prisma.StringNullableWithAggregatesFilter<"OwnerSubmission"> | string | null
+  convertedPropertyId?: Prisma.StringNullableWithAggregatesFilter<"OwnerSubmission"> | string | null
   status?: Prisma.EnumSubmissionStatusWithAggregatesFilter<"OwnerSubmission"> | $Enums.SubmissionStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OwnerSubmission"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"OwnerSubmission"> | Date | string
@@ -411,10 +471,15 @@ export type OwnerSubmissionCreateInput = {
   location: string
   category: $Enums.PropertyCategory
   listingPurpose?: $Enums.ListingPurpose
+  furnishing?: $Enums.Furnishing | null
   bedrooms?: number | null
   area?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expectedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ownershipStatus?: string | null
+  timeline?: string | null
   details?: string | null
+  internalNotes?: string | null
+  convertedPropertyId?: string | null
   status?: $Enums.SubmissionStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -430,10 +495,15 @@ export type OwnerSubmissionUncheckedCreateInput = {
   location: string
   category: $Enums.PropertyCategory
   listingPurpose?: $Enums.ListingPurpose
+  furnishing?: $Enums.Furnishing | null
   bedrooms?: number | null
   area?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expectedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ownershipStatus?: string | null
+  timeline?: string | null
   details?: string | null
+  internalNotes?: string | null
+  convertedPropertyId?: string | null
   status?: $Enums.SubmissionStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -449,10 +519,15 @@ export type OwnerSubmissionUpdateInput = {
   location?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumPropertyCategoryFieldUpdateOperationsInput | $Enums.PropertyCategory
   listingPurpose?: Prisma.EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
+  furnishing?: Prisma.NullableEnumFurnishingFieldUpdateOperationsInput | $Enums.Furnishing | null
   bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   area?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expectedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ownershipStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  convertedPropertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSubmissionStatusFieldUpdateOperationsInput | $Enums.SubmissionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -468,10 +543,15 @@ export type OwnerSubmissionUncheckedUpdateInput = {
   location?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumPropertyCategoryFieldUpdateOperationsInput | $Enums.PropertyCategory
   listingPurpose?: Prisma.EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
+  furnishing?: Prisma.NullableEnumFurnishingFieldUpdateOperationsInput | $Enums.Furnishing | null
   bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   area?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expectedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ownershipStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  convertedPropertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSubmissionStatusFieldUpdateOperationsInput | $Enums.SubmissionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -487,10 +567,15 @@ export type OwnerSubmissionCreateManyInput = {
   location: string
   category: $Enums.PropertyCategory
   listingPurpose?: $Enums.ListingPurpose
+  furnishing?: $Enums.Furnishing | null
   bedrooms?: number | null
   area?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expectedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ownershipStatus?: string | null
+  timeline?: string | null
   details?: string | null
+  internalNotes?: string | null
+  convertedPropertyId?: string | null
   status?: $Enums.SubmissionStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -506,10 +591,15 @@ export type OwnerSubmissionUpdateManyMutationInput = {
   location?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumPropertyCategoryFieldUpdateOperationsInput | $Enums.PropertyCategory
   listingPurpose?: Prisma.EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
+  furnishing?: Prisma.NullableEnumFurnishingFieldUpdateOperationsInput | $Enums.Furnishing | null
   bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   area?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expectedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ownershipStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  convertedPropertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSubmissionStatusFieldUpdateOperationsInput | $Enums.SubmissionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -525,10 +615,15 @@ export type OwnerSubmissionUncheckedUpdateManyInput = {
   location?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumPropertyCategoryFieldUpdateOperationsInput | $Enums.PropertyCategory
   listingPurpose?: Prisma.EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
+  furnishing?: Prisma.NullableEnumFurnishingFieldUpdateOperationsInput | $Enums.Furnishing | null
   bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   area?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expectedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ownershipStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  convertedPropertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSubmissionStatusFieldUpdateOperationsInput | $Enums.SubmissionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -544,10 +639,15 @@ export type OwnerSubmissionCountOrderByAggregateInput = {
   location?: Prisma.SortOrder
   category?: Prisma.SortOrder
   listingPurpose?: Prisma.SortOrder
+  furnishing?: Prisma.SortOrder
   bedrooms?: Prisma.SortOrder
   area?: Prisma.SortOrder
   expectedPrice?: Prisma.SortOrder
+  ownershipStatus?: Prisma.SortOrder
+  timeline?: Prisma.SortOrder
   details?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrder
+  convertedPropertyId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -569,10 +669,15 @@ export type OwnerSubmissionMaxOrderByAggregateInput = {
   location?: Prisma.SortOrder
   category?: Prisma.SortOrder
   listingPurpose?: Prisma.SortOrder
+  furnishing?: Prisma.SortOrder
   bedrooms?: Prisma.SortOrder
   area?: Prisma.SortOrder
   expectedPrice?: Prisma.SortOrder
+  ownershipStatus?: Prisma.SortOrder
+  timeline?: Prisma.SortOrder
   details?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrder
+  convertedPropertyId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -588,10 +693,15 @@ export type OwnerSubmissionMinOrderByAggregateInput = {
   location?: Prisma.SortOrder
   category?: Prisma.SortOrder
   listingPurpose?: Prisma.SortOrder
+  furnishing?: Prisma.SortOrder
   bedrooms?: Prisma.SortOrder
   area?: Prisma.SortOrder
   expectedPrice?: Prisma.SortOrder
+  ownershipStatus?: Prisma.SortOrder
+  timeline?: Prisma.SortOrder
   details?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrder
+  convertedPropertyId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -619,10 +729,15 @@ export type OwnerSubmissionSelect<ExtArgs extends runtime.Types.Extensions.Inter
   location?: boolean
   category?: boolean
   listingPurpose?: boolean
+  furnishing?: boolean
   bedrooms?: boolean
   area?: boolean
   expectedPrice?: boolean
+  ownershipStatus?: boolean
+  timeline?: boolean
   details?: boolean
+  internalNotes?: boolean
+  convertedPropertyId?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -638,10 +753,15 @@ export type OwnerSubmissionSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   location?: boolean
   category?: boolean
   listingPurpose?: boolean
+  furnishing?: boolean
   bedrooms?: boolean
   area?: boolean
   expectedPrice?: boolean
+  ownershipStatus?: boolean
+  timeline?: boolean
   details?: boolean
+  internalNotes?: boolean
+  convertedPropertyId?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -657,10 +777,15 @@ export type OwnerSubmissionSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   location?: boolean
   category?: boolean
   listingPurpose?: boolean
+  furnishing?: boolean
   bedrooms?: boolean
   area?: boolean
   expectedPrice?: boolean
+  ownershipStatus?: boolean
+  timeline?: boolean
   details?: boolean
+  internalNotes?: boolean
+  convertedPropertyId?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -676,16 +801,21 @@ export type OwnerSubmissionSelectScalar = {
   location?: boolean
   category?: boolean
   listingPurpose?: boolean
+  furnishing?: boolean
   bedrooms?: boolean
   area?: boolean
   expectedPrice?: boolean
+  ownershipStatus?: boolean
+  timeline?: boolean
   details?: boolean
+  internalNotes?: boolean
+  convertedPropertyId?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OwnerSubmissionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerName" | "email" | "phone" | "propertyType" | "propertyTitle" | "location" | "category" | "listingPurpose" | "bedrooms" | "area" | "expectedPrice" | "details" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["ownerSubmission"]>
+export type OwnerSubmissionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerName" | "email" | "phone" | "propertyType" | "propertyTitle" | "location" | "category" | "listingPurpose" | "furnishing" | "bedrooms" | "area" | "expectedPrice" | "ownershipStatus" | "timeline" | "details" | "internalNotes" | "convertedPropertyId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["ownerSubmission"]>
 
 export type $OwnerSubmissionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "OwnerSubmission"
@@ -700,10 +830,15 @@ export type $OwnerSubmissionPayload<ExtArgs extends runtime.Types.Extensions.Int
     location: string
     category: $Enums.PropertyCategory
     listingPurpose: $Enums.ListingPurpose
+    furnishing: $Enums.Furnishing | null
     bedrooms: number | null
     area: runtime.Decimal | null
     expectedPrice: runtime.Decimal | null
+    ownershipStatus: string | null
+    timeline: string | null
     details: string | null
+    internalNotes: string | null
+    convertedPropertyId: string | null
     status: $Enums.SubmissionStatus
     createdAt: Date
     updatedAt: Date
@@ -1139,10 +1274,15 @@ export interface OwnerSubmissionFieldRefs {
   readonly location: Prisma.FieldRef<"OwnerSubmission", 'String'>
   readonly category: Prisma.FieldRef<"OwnerSubmission", 'PropertyCategory'>
   readonly listingPurpose: Prisma.FieldRef<"OwnerSubmission", 'ListingPurpose'>
+  readonly furnishing: Prisma.FieldRef<"OwnerSubmission", 'Furnishing'>
   readonly bedrooms: Prisma.FieldRef<"OwnerSubmission", 'Int'>
   readonly area: Prisma.FieldRef<"OwnerSubmission", 'Decimal'>
   readonly expectedPrice: Prisma.FieldRef<"OwnerSubmission", 'Decimal'>
+  readonly ownershipStatus: Prisma.FieldRef<"OwnerSubmission", 'String'>
+  readonly timeline: Prisma.FieldRef<"OwnerSubmission", 'String'>
   readonly details: Prisma.FieldRef<"OwnerSubmission", 'String'>
+  readonly internalNotes: Prisma.FieldRef<"OwnerSubmission", 'String'>
+  readonly convertedPropertyId: Prisma.FieldRef<"OwnerSubmission", 'String'>
   readonly status: Prisma.FieldRef<"OwnerSubmission", 'SubmissionStatus'>
   readonly createdAt: Prisma.FieldRef<"OwnerSubmission", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"OwnerSubmission", 'DateTime'>
